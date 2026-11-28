@@ -46,9 +46,9 @@ pnpm lint && pnpm build
 8. Keep `core/` free of FastAPI/Celery imports (pure, testable).
 
 ### Adding a new check (recipe)
-1. Add the entry to the right `rules/<category>.yaml` (id, inputs, params, message, comment_template, `verify: true`).
-2. Implement `@check("<fn_name>")` in `backend/core/checks/<category>.py`.
-3. Unit tests: pass case, fail case, missing-input case (`tests/checks/test_<id>.py`).
+1. Add the entry to the right `rules/<category>.yaml` (id, title, category, severity, check, message, comment, reference, `verify`). Template variables come from the check's `fail(..., **vars)`; `{ref}` is the rule reference.
+2. Implement `@check("<fn_name>")` in `backend/core/checks/<category>.py`: yield `fail(evidence, key=..., **vars)` per violation and `unable("what is missing")` when inputs are absent. Thresholds via `param(ctx, ...)` from `kb/`.
+3. Unit tests in `tests/test_checks.py`: pass, fail, missing-input and boundary cases.
 4. Add a planted defect for it in `eval/golden/defects.yaml` and confirm `eval` detects it.
 5. Update the catalogue row in FEATURES.md.
 

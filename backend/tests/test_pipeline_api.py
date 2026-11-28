@@ -52,7 +52,7 @@ def test_upload_process_and_read_facts(client, project):
 
     assert client.post(f"/projects/{project}/process").status_code == 202  # TestClient runs the task
     st = client.get(f"/projects/{project}/status").json()
-    assert st["status"] == "extracted" and st["progress"]["stage"] == "done"
+    assert st["status"] == "reviewed" and st["progress"]["stage"] == "done"
 
     facts = client.get(f"/projects/{project}/facts", params={"key": "project.length_km"}).json()
     assert [(f["value"], f["filename"], f["page_no"]) for f in facts] == [(12.4, "report.pdf", 1)]
@@ -92,7 +92,7 @@ def test_rejects_unsupported_and_isolates_bad_files(client, project):
     docs = {d["filename"]: d for d in client.get(f"/projects/{project}/documents").json()}
     assert docs["broken.pdf"]["status"] == "failed" and docs["broken.pdf"]["error"]
     assert docs["good.pdf"]["status"] == "processed"
-    assert client.get(f"/projects/{project}/status").json()["status"] == "extracted"
+    assert client.get(f"/projects/{project}/status").json()["status"] == "reviewed"
 
 
 def test_process_requires_documents_and_membership(client, project):

@@ -1,0 +1,39 @@
+- id: NARR-01
+  title: Internal contradictions in narrative
+  category: narrative
+  severity: major
+  check: llm_contradictions
+  reference: "Narrative review (LLM, cited)"
+  message: "{explanation}"
+  comment: "{explanation} Consultant to clarify."
+  verify: false
+
+- id: NARR-02
+  title: Superseded codes cited anywhere in the report
+  category: narrative
+  severity: major
+  check: superseded_codes
+  reference: "Current editions per KB (kb/codes.yaml)"
+  message: "{cited} is cited; current edition is {current}."
+  comment: "{cited} is cited at {where}, but it has been superseded by {current}. Consultant to update the references and any design based on them."
+  verify: true
+
+- id: NARR-03
+  title: Recommendations supported by the analysis
+  category: narrative
+  severity: major
+  check: llm_unsupported_recommendations
+  reference: "Narrative review (LLM, cited)"
+  message: "{explanation}"
+  comment: "{explanation} Consultant to justify the recommendation."
+  verify: false
+
+- id: NARR-04
+  title: Text copied from another project
+  category: narrative
+  severity: major
+  check: llm_foreign_project_text
+  reference: "Narrative review (LLM, cited)"
+  message: "{explanation}"
+  comment: "{explanation} Apparent copy from another DPR; consultant to correct."
+  verify: false

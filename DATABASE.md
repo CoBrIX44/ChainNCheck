@@ -83,17 +83,17 @@ Each typed row carries `fact_ids uuid[]` pointing back to the facts it was built
 ### Rules & findings
 ```sql
 rules(id text pk,                                                 -- 'GEOM-04'
-      version int, category text, severity text, definition jsonb, -- parsed YAML
+      version text,  -- content hash of the YAML definition category text, severity text, definition jsonb, -- parsed YAML
       enabled bool, verify bool, updated_by uuid, updated_at timestamptz,
       unique(id, version))
 check_runs(id, project_id, started_at, finished_at, rules_version_hash text,
            model_versions jsonb, status text)
-findings(id, project_id, check_run_id, rule_id text, rule_version int,
+findings(id, project_id, check_run_id, rule_id text, rule_version text, reference text, verify bool,
          severity text, category text, title text, message text, suggested_comment text,
          chainage_from numeric, chainage_to numeric,
          computed jsonb,                                          -- {reported: x, expected: y, limit: z}
          confidence real, origin text,                            -- auto | manual | llm
-         status text default 'open',                              -- open|accepted|rejected|edited
+         status text default 'open',                              -- open|accepted|rejected|edited|stale
          final_comment text, dedupe_key text, unique(project_id, dedupe_key))
 finding_evidence(id, finding_id, fact_id null, page_id null, sheet_id null, cell text,
                  bbox real[4], quote text, role text)             -- reported | conflicting | reference
@@ -107,6 +107,13 @@ code_params(id, code_doc_id, table_key text, params jsonb)       -- e.g. 'ruling
 audit_log(id, project_id null, user_id, action text, target text, payload jsonb)
 llm_cache(key text pk, model text, prompt_version text, response jsonb, created_at)
 ```
+
+## 2b. Columns added during implementation
+
+- `projects.progress jsonb` (pipeline stage + per-document progress, read by the SSE endpoint)
+- `documents.storage_path`; `pages.width/height/tables jsonb`
+- `facts.entity_key text` (e.g. `MNB-5`), `facts.section`, `facts.label`, `facts.flags jsonb`
+- `findings.reference`, `findings.verify`; `rules.version` / `findings.rule_version` are content hashes
 
 ## 3. Key conventions
 

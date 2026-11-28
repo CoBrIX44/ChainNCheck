@@ -90,7 +90,9 @@ _DRAWING_RULES: list[tuple[str, re.Pattern[str]]] = [
     ),
 ]
 # a chapter heading: "7 Pavement Design", "Chapter 7: ...", "Annexure 3 - ...", or a bare known title
-_NUMBERED = re.compile(r"^(chapter\s*)?\d{1,2}(\s*[:.-])?\s+[A-Z]", re.I)
+# chapter number then a Capitalised title; OCR may drop the space ("6Alignment"). Case-sensitive on the
+# title letter so body lines such as "7 days of counts" are not taken for headings.
+_NUMBERED = re.compile(r"^(?i:chapter\s*)?\d{1,2}(\s*[:.-])?\s*[A-Z]")
 _SUBNUMBERED = re.compile(r"^\d{1,2}\.\d+")
 
 
@@ -105,8 +107,9 @@ def running_lines(doc: DocumentData, threshold: float = 0.4) -> set[str]:
 
 
 def _norm_page_line(line: str) -> str:
-    # page numbers vary per page; normalise them away so footers count as repeats
-    return re.sub(r"\d+", "#", " ".join(line.split()).lower())
+    # page numbers vary per page and OCR drops punctuation ("|"): normalise both away so running
+    # headers/footers are recognised as repeats
+    return re.sub(r"\d+", "#", re.sub(r"[^a-z0-9]+", " ", line.lower())).strip()
 
 
 def heading_section(line: str) -> str | None:

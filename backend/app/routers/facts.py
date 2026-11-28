@@ -8,6 +8,8 @@ from app.db import get_db
 from app.deps import project_for_member, require_roles
 from app.models import AuditLog, Document, Fact, Page, Project, ProjectMember, Sheet, User
 from app.schemas import FactEdit, FactOut
+from app.services.llm import get_llm
+from app.services.review import run_checks
 
 router = APIRouter(tags=["facts"])
 
@@ -100,6 +102,10 @@ def edit_fact(
         )
     )
     db.commit()
+    # T-213: a corrected fact can create or resolve findings -> re-run the (fast, deterministic) checks
+    project = db.get(Project, f.project_id)
+    if project is not None and project.status not in ("queued", "processing"):
+        run_checks(db, f.project_id, get_llm(), user.id)
     page = db.get(Page, f.page_id) if f.page_id else None
     sheet = db.get(Sheet, f.sheet_id) if f.sheet_id else None
     doc_id = page.document_id if page else sheet.document_id if sheet else None

@@ -1,0 +1,106 @@
+- id: CONS-01
+  title: Project length consistent across volumes
+  category: consistency
+  severity: critical
+  check: consistent_project_length
+  params: {tolerance_km: 0.05}
+  reference: "Internal consistency"
+  message: "Project length differs across the submission: {values}."
+  comment: "Project length is reported differently in different volumes ({values}). Consultant to reconcile and adopt one consistent length throughout the DPR."
+  verify: false
+
+- id: CONS-02
+  title: Start / end chainage consistent across volumes
+  category: consistency
+  severity: major
+  check: consistent_terminal_chainages
+  params: {tolerance_km: 0.005}
+  reference: "Internal consistency"
+  message: "{which} chainage differs: {values}."
+  comment: "The {which} chainage of the project differs between volumes ({values}). Consultant to reconcile."
+  verify: false
+
+- id: CONS-03
+  title: Chainage segments continuous (no gaps / overlaps)
+  category: consistency
+  severity: major
+  check: chainage_continuity
+  params: {tolerance_km: 0.002}
+  reference: "Internal consistency"
+  message: "{kind} between {a} and {b} in {table}: {from_} to {to}."
+  comment: "There is a {kind} in the {table} between {a} and {b} ({from_} to {to}). Consultant to correct the chainages."
+  verify: false
+
+- id: CONS-04
+  title: Structure counts consistent (summary vs list vs GADs)
+  category: consistency
+  severity: critical
+  check: structure_counts
+  reference: "Internal consistency"
+  message: "Number of {type} differs: {values}."
+  comment: "The number of {type} is reported differently ({values}). Consultant to reconcile the structure list, summary and drawings."
+  verify: false
+
+- id: CONS-05
+  title: Structure chainage consistent between list and drawings
+  category: consistency
+  severity: major
+  check: structure_chainages
+  params: {tolerance_km: 0.02}
+  reference: "Internal consistency"
+  message: "{id}: chainage {a} in the structures list but {b} in the {where}."
+  comment: "Chainage of {id} is shown as {a} in the structures list and {b} in the {where}. Consultant to reconcile."
+  verify: false
+
+- id: CONS-06
+  title: Cross-section dimensions consistent (design standards vs TCS drawings)
+  category: consistency
+  severity: major
+  check: cross_section_consistency
+  params: {tolerance_m: 0.01}
+  reference: "Internal consistency"
+  message: "{dim}: {a} m in design standards but {b} m in {tcs} ({range})."
+  comment: "{dim} is {a} m in the design standards but {b} m in drawing {tcs} ({range}). Consultant to reconcile."
+  verify: false
+
+- id: CONS-07
+  title: Total Project Cost consistent across report
+  category: consistency
+  severity: critical
+  check: consistent_cost
+  params: {tolerance_cr: 0.05}
+  reference: "Internal consistency"
+  message: "{what} differs: {values}."
+  comment: "{what} is reported differently ({values}). Consultant to reconcile the cost figures across the DPR."
+  verify: false
+
+- id: CONS-08
+  title: Pavement design inputs match traffic study outputs
+  category: consistency
+  severity: major
+  check: traffic_pavement_inputs
+  params: {tolerance_pct: 1.0}
+  reference: "IRC:37 (design traffic inputs) - internal consistency"
+  message: "{what}: {a} in pavement design vs {b} in traffic study."
+  comment: "{what} adopted in pavement design ({a}) differs from the traffic study ({b}). Consultant to use the traffic study outputs or justify."
+  verify: false
+
+- id: CONS-09
+  title: Project identity consistent (no text from other projects)
+  category: consistency
+  severity: major
+  check: project_identity
+  reference: "Internal consistency"
+  message: "Text refers to '{other}' while the project is '{project}'."
+  comment: "{where} refers to '{other}', which is not this project ('{project}'). Apparent copy from another DPR; consultant to correct."
+  verify: false
+
+- id: CONS-10
+  title: Junction list consistent
+  category: consistency
+  severity: minor
+  check: junctions_present_if_listed
+  reference: "Internal consistency"
+  message: "Junction chapter present but no junctions could be read."
+  comment: "Junction details could not be read from the junction chapter; consultant to furnish a junction schedule."
+  verify: false

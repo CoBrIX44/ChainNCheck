@@ -75,9 +75,17 @@ class ProjectModel:
         )
         return self.facts[best]
 
-    def value(self, key: str, entity: str | None = None, default: Any = None) -> Any:
+    def value(self, key: str, entity: str | None = None, *, default: Any = None) -> Any:
         f = self.canonical(key, entity)
         return f.value if f else default
+
+    def keyed(self, key: str) -> dict[str, Fact]:
+        """entity -> canonical fact, for every entity that has `key`."""
+        out: dict[str, Fact] = {}
+        for k, ent in self._by_key:
+            if k == key and ent is not None and (c := self.canonical(k, ent)) is not None:
+                out[ent] = c
+        return out
 
     def entity_ids(self, entity_type: str) -> list[str]:
         seen: dict[str, None] = {}

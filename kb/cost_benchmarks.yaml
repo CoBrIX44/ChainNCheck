@@ -1,0 +1,24 @@
+# Civil cost per km benchmark bands (Rs crore / km).
+# SYNTHETIC placeholder bands for the hackathon demo — replace with a benchmark built from
+# sanctioned project data before any real use.
+source: synthetic
+verify: true
+civil_cost_cr_per_km:
+  "4-lane": {plain: [7.0, 16.0], rolling: [8.0, 18.0], mountainous: [12.0, 30.0]}
+  "6-lane": {plain: [10.0, 22.0], rolling: [11.0, 25.0], mountainous: [16.0, 40.0]}
+  "2-lane": {plain: [3.0, 8.0], rolling: [3.5, 9.0], mountainous: [6.0, 15.0]}
+rate_deviation_pct: 15        # COST-02 threshold vs SOR
+percent_heads_max:            # COST-04 norms (verify against current MoRTH circulars)
+  contingenc: 3.0
+  supervision: 3.0
+  escalation: 5.0             # per annum
+eirr_hurdle_pct: 12.0         # ECON-03
+la_acquired_min_pct: 80.0     # ENV-03 (weighted by area)
+growth_rate_pct_range: [2.0, 10.0]
+min_count_days: 7
+unit_families:                # COST-07: description keyword -> allowed units
+  "embankment|excavation|subgrade|granular|gsb|wmm|wet mix|dbm|bituminous macadam|bituminous concrete|pitching": [cum, m3, cu.m]
+  "prime coat|tack coat|marking|deck area": [sqm, m2, sq.m]
+  "crash barrier|drain|guard rail": [m, rm, rmt]
+  "signs|trees|culvert pipe": ["nos", "no", "each"]
+  "clearing and grubbing": [ha, hectare]

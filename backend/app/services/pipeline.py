@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app import models as M
 from app.services.llm import get_llm
+from app.services.review import run_checks
 from core.extract.facts import Fact
 from core.extract.verify import verify
 from core.ingest.types import DocumentData
@@ -285,9 +286,6 @@ def process_project(Session: sessionmaker, project_id: uuid.UUID, llm: LLMClient
     with Session() as db:
         fact_ids = _persist_facts(db, project_id, facts, page_ids, sheet_ids)
         _persist_model(db, project_id, model.records(), fact_ids, canonical)
-        project = db.get(M.Project, project_id)
-        assert project is not None
-        project.status = "extracted" if failures < len(docs) else "failed"
         db.add(
             M.AuditLog(
                 project_id=project_id,
@@ -296,4 +294,17 @@ def process_project(Session: sessionmaker, project_id: uuid.UUID, llm: LLMClient
             )
         )
         db.commit()
-    progress.update(stage="done", force=True, facts=len(facts), failed=failures)
+
+    summary: dict[str, Any] = {}
+    if failures < len(docs):
+        progress.update(stage="running checks", force=True)
+        with Session() as db:
+            summary = run_checks(db, project_id, llm)
+    with Session() as db:
+        project = db.get(M.Project, project_id)
+        assert project is not None
+        project.status = "reviewed" if failures < len(docs) else "failed"
+        db.commit()
+    progress.update(
+        stage="done", force=True, facts=len(facts), failed=failures, findings=summary.get("findings", 0)
+    )

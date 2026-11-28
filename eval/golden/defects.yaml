@@ -151,5 +151,5 @@ defects:
     desc: Forest clearance status left as placeholder "TBD"
     slot: environment.forest_status_text
     override: {set: "Stage-I approval: TBD"}
-    expect: [COMP-08, COMP-04]
+    expect: [COMP-08, COMP-04, ENV-01]
     severity: minor

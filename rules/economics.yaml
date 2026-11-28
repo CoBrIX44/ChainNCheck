@@ -1,0 +1,29 @@
+- id: ECON-01
+  title: Traffic count duration adequate
+  category: economics
+  severity: major
+  check: count_duration
+  reference: "IRC:SP:19 / IRC:9 - 7-day classified counts"
+  message: "Count station {id} was counted for {days} days (minimum {minimum})."
+  comment: "Traffic at station {id} was counted for only {days} day(s); a minimum of {minimum} days of continuous count is required ({ref})."
+  verify: true
+
+- id: ECON-02
+  title: Traffic growth rate plausible
+  category: economics
+  severity: minor
+  check: growth_rate_range
+  reference: "IRC:108 - traffic forecasting"
+  message: "Adopted growth rate {g}% is outside the usual range {lo}-{hi}%."
+  comment: "The adopted traffic growth rate of {g}% is outside the usual range of {lo}-{hi}%. Consultant to justify with elasticity analysis."
+  verify: true
+
+- id: ECON-03
+  title: EIRR above hurdle rate
+  category: economics
+  severity: major
+  check: eirr_hurdle
+  reference: "IRC:SP:30 - economic evaluation"
+  message: "EIRR {eirr}% is below the hurdle rate of {hurdle}%."
+  comment: "The project EIRR of {eirr}% is below the hurdle rate of {hurdle}% ({ref}). Economic viability is not established."
+  verify: true

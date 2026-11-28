@@ -107,3 +107,76 @@ class FactOut(BaseModel):
 class FactEdit(BaseModel):
     value: float | str
     reason: str | None = Field(default=None, max_length=1000)
+
+
+FindingStatus = Literal["open", "accepted", "rejected", "edited", "stale"]
+SeverityT = Literal["critical", "major", "minor", "info"]
+
+
+class EvidenceOut(BaseModel):
+    document_id: uuid.UUID | None
+    filename: str | None
+    page_no: int | None
+    sheet: str | None
+    cell: str | None
+    bbox: list[float] | None
+    quote: str | None
+    role: str
+    fact_id: uuid.UUID | None
+
+
+class FindingOut(BaseModel):
+    id: uuid.UUID
+    rule_id: str | None
+    category: str
+    severity: SeverityT
+    status: FindingStatus
+    title: str
+    message: str
+    suggested_comment: str | None
+    final_comment: str | None
+    chainage_from: float | None
+    chainage_to: float | None
+    computed: dict[str, Any] | None
+    confidence: float | None
+    origin: str
+    reference: str | None
+    verify: bool
+    evidence: list[EvidenceOut]
+
+
+class FindingUpdate(BaseModel):
+    status: Literal["open", "accepted", "rejected"] | None = None
+    final_comment: str | None = Field(default=None, max_length=5000)
+    reason: str | None = Field(default=None, max_length=1000)
+
+
+class ManualFindingIn(BaseModel):
+    title: str = Field(min_length=1, max_length=500)
+    message: str = Field(min_length=1, max_length=5000)
+    severity: Literal["critical", "major", "minor", "info"] = "major"
+    category: str = Field(default="manual", max_length=30)
+    document_id: uuid.UUID | None = None
+    page_no: int | None = None
+    bbox: list[float] | None = Field(default=None, min_length=4, max_length=4)
+    quote: str | None = Field(default=None, max_length=2000)
+    chainage_from: float | None = None
+    chainage_to: float | None = None
+
+
+class FindingSummary(BaseModel):
+    total: int
+    by_severity: dict[str, int]
+    by_category: dict[str, int]
+    by_status: dict[str, int]
+    open_blocking: int  # open critical + major
+
+
+class RuleOut(BaseModel):
+    id: str
+    title: str
+    category: str
+    severity: str
+    reference: str
+    verify: bool
+    enabled: bool

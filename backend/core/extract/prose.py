@@ -87,6 +87,13 @@ PROSE: list[Pattern] = [
 ]
 
 MENTIONS: list[Pattern] = [
+    # the NH a "<place> - <place> section of NH-xx" phrase names: identifies the project, unlike any
+    # NH that is merely crossed or connected
+    P(
+        "mention.project_nh",
+        r"(?:[A-Z][\w.]*(?:\s*-\s*[A-Z][\w.]*)?\s+)?section\s+of\s+(NH[- ]?\d{1,4}[A-Z]{0,2})\b",
+        parser="text",
+    ),
     P("mention.nh_number", r"\b(NH[- ]?\d{1,4}[A-Z]{0,2})\b", parser="text"),
     P("mention.code_ref", r"\b(IRC\s*:\s*(?:SP\s*:\s*)?\d{1,3}\s*-\s*\d{4})\b", parser="text"),
     P("mention.placeholder", r"\b(TBD|TBA|XX+|lorem ipsum|\?{3,})\b", parser="text"),

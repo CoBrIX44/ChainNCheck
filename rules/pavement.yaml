@@ -1,0 +1,52 @@
+- id: PAVE-01
+  title: Design traffic (msa) re-computation
+  category: pavement
+  severity: critical
+  check: msa_recompute
+  params: {tolerance_pct: 10}
+  reference: "IRC:37-2018 - N = 365 [(1+r)^n - 1] / r x A x D x F"
+  message: "Reported design traffic {reported} msa; recomputed from the stated inputs {recomputed} msa ({delta:+.0f}%)."
+  comment: "Design traffic reported as {reported} msa, whereas the stated inputs (A = {A} CVPD, r = {r}%, n = {n} yr, D = {D}, F = {F}) give {recomputed} msa ({ref}). Consultant to recheck the design traffic and pavement design."
+  verify: true
+
+- id: PAVE-02
+  title: Pavement designed to the current code edition
+  category: pavement
+  severity: major
+  check: pavement_code_current
+  reference: "Current edition per KB (kb/codes.yaml)"
+  message: "Pavement design refers to {cited}; current edition is {current}."
+  comment: "The pavement has been designed as per {cited}, which is superseded by {current}. Consultant to redesign as per the current code."
+  verify: true
+
+- id: PAVE-03
+  title: Design life not below minimum
+  category: pavement
+  severity: major
+  check: design_life
+  reference: "IRC:37 - design period for NH"
+  message: "Design life {life} years is below the minimum {minimum} years."
+  comment: "Pavement design life of {life} years is less than {minimum} years required for National Highways ({ref})."
+  verify: true
+
+- id: PAVE-04
+  title: Design subgrade CBR supported by soil investigation
+  category: pavement
+  severity: major
+  check: cbr_supported
+  params: {tolerance_pct_points: 0.5}
+  reference: "IRC:37 - subgrade CBR from investigation"
+  message: "Design CBR {design}% exceeds the average soaked CBR {measured}% from the soil investigation."
+  comment: "Design subgrade CBR of {design}% is higher than the investigated average soaked CBR of {measured}%. Consultant to justify or revise the pavement design."
+  verify: true
+
+- id: PAVE-05
+  title: BOQ pavement quantities match design thickness x area
+  category: pavement
+  severity: major
+  check: pavement_quantities
+  params: {tolerance_pct: 10}
+  reference: "Internal consistency (design vs BOQ)"
+  message: "{layer}: BOQ {boq} cum vs {expected} cum from {mm} mm x {area} sqm ({delta:+.0f}%)."
+  comment: "BOQ quantity of {layer} ({boq} cum) does not match the design thickness of {mm} mm over the paved area ({expected} cum). Consultant to reconcile."
+  verify: true

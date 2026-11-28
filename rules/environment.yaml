@@ -1,0 +1,29 @@
+- id: ENV-01
+  title: Forest / wildlife clearance status confirmed
+  category: environment
+  severity: major
+  check: clearance_status_confirmed
+  reference: "Forest (Conservation) Act 1980; Wildlife (Protection) Act 1972"
+  message: "{type}: status '{status}' does not confirm the approval."
+  comment: "Status of {type} is reported as '{status}'{where}. Consultant to report the approval stage obtained or the action plan."
+  verify: true
+
+- id: ENV-02
+  title: Tree-cutting count consistent with BOQ
+  category: environment
+  severity: minor
+  check: trees_consistent
+  reference: "Internal consistency"
+  message: "{report} trees to be felled in the report vs {boq} in the BOQ."
+  comment: "The report proposes felling {report} trees whereas the BOQ provides for {boq}. Consultant to reconcile."
+  verify: false
+
+- id: ENV-03
+  title: Land acquired before award (area-weighted)
+  category: environment
+  severity: major
+  check: la_progress
+  reference: "MoRTH land-availability norm before award (verify current circular)"
+  message: "Only {pct}% of the land (area-weighted) is acquired; norm {minimum}%."
+  comment: "Land acquired is {pct}% of the required area, below the {minimum}% norm before award ({ref}). Consultant to update the LA status."
+  verify: true

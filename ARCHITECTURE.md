@@ -65,33 +65,31 @@ incrementally when a fact is edited by a reviewer).
 ```yaml
 # rules/geometric.yaml
 - id: GEOM-04
-  title: Gradient within limit for terrain
+  title: Gradient within ruling gradient for terrain
   category: geometric
   severity: major
-  applies_to: VerticalGrade          # iterates entities
-  inputs: [gradient_pct, terrain]
-  params:
-    code: IRC:73 / IRC:SP:84
-    edition: "verify"
-    limits:                          # ruling gradient % — DEFAULTS, VERIFY
-      plain: 2.5
-      rolling: 3.3
-      mountainous: 5.0
-      steep: 6.0
-  check: gradient_within_limit       # python fn in core/checks/geometric.py
-  message: "Gradient {gradient_pct}% at {chainage} exceeds ruling {limit}% for {terrain} terrain."
-  comment_template: "Gradient of {gradient_pct}% at {chainage} exceeds the ruling gradient for {terrain} terrain ({ref}). Consultant to review the profile or justify."
-  verify: true
+  check: gradient_limit                 # python fn registered with @check("gradient_limit")
+  reference: "IRC:73 / IRC:SP:84 - ruling gradients"
+  message: "Gradient {grade}% ({range}) exceeds the ruling {limit}% for {terrain} terrain."
+  comment: "Gradient of {grade}% between {range} exceeds the ruling gradient of {limit}% ... ({ref})."
+  verify: true                          # thresholds come from kb/design_params.yaml (defaults to verify)
 ```
 
 ```python
-@check("gradient_within_limit")
-def gradient_within_limit(e: VerticalGrade, p: Params) -> CheckResult:
-    limit = p.limits[e.terrain]
-    if e.gradient_pct.value > limit:
-        return fail(evidence=[e.gradient_pct], computed={"limit": limit})
-    return pass_()
+@check("gradient_limit")
+def gradient_limit(ctx: ReviewContext, rule: Rule) -> Iterator[Result]:
+    limits = param(ctx, "design", "gradient_pct")
+    for gid in ctx.model.entity_ids("grade"):
+        g = ctx.model.entity("grade", gid)
+        ...
+        if abs(val) > limits[terrain]["ruling"]:
+            yield fail([g["gradient_pct"]], key=gid, chainage=(a, b), grade=val, limit=..., terrain=terrain)
+    # no input data -> yield unable("no vertical profile data were found")  (never a silent pass)
 ```
+
+The runner (`core/engine/runner.py`) renders `message`/`comment` from the result's variables, attaches
+evidence (fact → doc, page, bbox / sheet cell, quote), and builds a stable `dedupe_key` so reviewer
+decisions survive re-runs. `review_package(path)` (core/pipeline.py) = extract + review, used by eval.
 
 Check types:
 - **Threshold** (entity value vs. param table)

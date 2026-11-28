@@ -24,6 +24,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     Uuid,
+    false,
     func,
 )
 from sqlalchemy.dialects.postgresql import JSONB
@@ -283,7 +284,7 @@ class LandAcquisition(_ProjectChild, Base):
 class Rule(Base):
     __tablename__ = "rules"
     id: Mapped[str] = mapped_column(String(20), primary_key=True)  # 'GEOM-04'
-    version: Mapped[int] = mapped_column(Integer, primary_key=True)
+    version: Mapped[str] = mapped_column(String(20), primary_key=True)  # content hash
     category: Mapped[str] = mapped_column(String(30))
     severity: Mapped[str] = mapped_column(String(10))
     definition: Mapped[dict] = mapped_column(JSONType)
@@ -311,7 +312,9 @@ class Finding(IdMixin, Base):
     project_id: Mapped[uuid.UUID] = _fk("projects.id")
     check_run_id: Mapped[uuid.UUID | None] = _fk("check_runs.id", nullable=True, ondelete="SET NULL")
     rule_id: Mapped[str | None] = mapped_column(String(20), index=True)
-    rule_version: Mapped[int | None] = mapped_column(Integer)
+    rule_version: Mapped[str | None] = mapped_column(String(20))
+    reference: Mapped[str | None] = mapped_column(String(300))
+    verify: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     severity: Mapped[str] = mapped_column(String(10))
     category: Mapped[str] = mapped_column(String(30))
     title: Mapped[str] = mapped_column(String(500))

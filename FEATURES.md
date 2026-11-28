@@ -130,7 +130,7 @@ editions (flag `verify: true` until signed off).
 
 | ID | Check | Sev | ★ |
 |---|---|---|---|
-| ENV-01 | Alignment chainages crossing forest/wildlife areas have corresponding clearance entries | Critical | |
+| ENV-01 | Forest / wildlife clearance status confirmed (not pending/TBD) — *GIS crossing check deferred to F-21* | Major | |
 | ENV-02 | Tree-cutting count consistent between EIA and main report | Minor | |
 | ENV-03 | LA % acquired meets threshold before award recommendation (configurable) | Major | |
 
@@ -144,6 +144,12 @@ editions (flag `verify: true` until signed off).
 | NARR-04 | Foreign-project text detected (other NH / place names inconsistent with project) | Major | |
 
 **Total: 50 checks (25 ★).**
+
+### Implementation status (Phase 2)
+
+46 rules are implemented (`rules/*.yaml`, `backend/core/checks/`). Not yet implemented: COMP-07, GEOM-09,
+COST-06, ECON-04. NARR-01/03/04 need an LLM provider and report *not evaluated* without one. Thresholds
+come from `kb/*.yaml` and are defaults marked `verify: true` until signed off by a domain engineer.
 
 ## 4. Severity definitions
 

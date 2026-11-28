@@ -1,0 +1,46 @@
+# Geometric / cross-section / clearance parameters for 4-lane National Highways.
+# Paraphrased parameter values, NOT code text. All values are DEFAULTS TO VERIFY against the
+# licensed current editions of IRC:SP:84 and IRC:73 before relying on them.
+verify: true
+source: "IRC:SP:84 / IRC:73 (defaults, verify)"
+
+design_speed_kmph:          # by terrain: ruling and minimum
+  plain:       {ruling: 100, minimum: 80}
+  rolling:     {ruling: 80,  minimum: 65}
+  mountainous: {ruling: 60,  minimum: 40}
+  steep:       {ruling: 40,  minimum: 30}
+
+superelevation_max:         # e_max by terrain
+  plain: 0.07
+  rolling: 0.07
+  mountainous: 0.10
+  steep: 0.10
+side_friction_f: 0.15       # for R_min = V^2 / (127 (e + f))
+
+gradient_pct:               # ruling / limiting
+  plain:       {ruling: 2.5, limiting: 3.3}
+  rolling:     {ruling: 3.3, limiting: 3.3}
+  mountainous: {ruling: 5.0, limiting: 6.0}
+  steep:       {ruling: 6.0, limiting: 7.0}
+
+cross_section_min_m:        # 4-lane divided, open country
+  lane_w: 3.5
+  carriageway_w: 7.0        # per direction
+  paved_shoulder_w: 1.5
+  earthen_shoulder_w: 2.0
+  median_w: 1.5
+
+vertical_clearance_min_m:   # by structure type
+  vup: 5.5
+  pup: 3.0
+  lvup: 4.0
+  flyover: 5.5
+  rob: 6.525                # over railway (railway standard), verify per Railway GAD
+
+traffic_pcu_per_day:        # rough service volumes used for lane-need sanity (IRC:64-style, verify)
+  two_lane_los_b: 15000
+  four_lane_los_b: 40000
+
+min_design_life_yr:
+  flexible: 20
+  rigid: 30

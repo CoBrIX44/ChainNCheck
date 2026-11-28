@@ -20,7 +20,7 @@ Assumes a **7-day** hackathon build (compress proportionally if shorter; cut lin
 - Rule loader/runner, findings composer, dedupe.
 - Implement ★ top-25 checks first (COMP, CONS, GEOM, PAVE, COST), then remaining.
 - KB parameter tables for codes used.
-- **M2:** eval recall ≥ 70 % on golden DPR.
+- **M2:** eval recall ≥ 70 % on golden DPR. ✅ *Achieved: 100 % recall, 100 % precision, 0 clean false alarms (digital and scanned). Caveat: checks written by the same team that planted the defects — needs real / independently seeded DPRs.*
 
 ## Phase 3 — Reviewer UI (Day 4 – Day 6, parallel with Phase 2)
 - Upload + pipeline status, findings dashboard, evidence viewer, actions, comment matrix export.

@@ -1,0 +1,12 @@
+# Code editions known to the KB. Used by PAVE-02 / NARR-02 (superseded code detection).
+# `current` = edition to be used for new DPRs. VERIFY against the latest IRC catalogue before use.
+verify: true
+codes:
+  "IRC:37":    {title: "Guidelines for the Design of Flexible Pavements", current: 2018, superseded: [1970, 1984, 2001, 2012]}
+  "IRC:58":    {title: "Guidelines for the Design of Plain Jointed Rigid Pavements", current: 2015, superseded: [1974, 1988, 2002, 2011]}
+  "IRC:73":    {title: "Geometric Design Standards for Rural (Non-Urban) Highways", current: 2023, superseded: [1980]}
+  "IRC:64":    {title: "Guidelines for Capacity of Roads in Rural Areas", current: 1990, superseded: []}
+  "IRC:SP:84": {title: "Manual of Specifications and Standards for Four Laning of Highways", current: 2019, superseded: [2009, 2014]}
+  "IRC:SP:87": {title: "Manual of Specifications and Standards for Six Laning of Highways", current: 2019, superseded: [2010, 2013]}
+  "IRC:SP:19": {title: "Manual for Survey, Investigation and Preparation of Road Projects", current: 2020, superseded: [2001]}
+  "IRC:SP:30": {title: "Manual on Economic Evaluation of Highway Projects in India", current: 2019, superseded: [1993, 2009]}

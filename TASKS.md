@@ -33,19 +33,19 @@ Size: S ≤ 2 h · M ≤ 4 h · L ≤ 1 day. Owner tags: `BE` backend · `AI` ex
 - [x] T-117 `BE` S — SSE pipeline progress events
 
 ## Phase 2 — Check engine
-- [ ] T-201 `BE` M — Rule YAML schema + loader + registry + runner + `unable_to_evaluate`
-- [ ] T-202 `BE` M — Findings composer: message/comment templates, dedupe_key, evidence attach, stale handling
-- [ ] T-203 `DOM` M — KB tables: design speeds, lane/shoulder/median widths, gradients, e/f, clearances, code editions (mark `verify`)
-- [ ] T-204 `BE` M — COMP-01..08 presence checks
-- [ ] T-205 `BE` L — CONS-01..10 consistency checks
-- [ ] T-206 `BE` M — GEOM-01..09
-- [ ] T-207 `BE` M — PAVE-01..05 (incl. msa recompute)
-- [ ] T-208 `BE` M — COST-01..07 (incl. BOQ arithmetic, rate deviation)
-- [ ] T-209 `DOM` M — Cost/km benchmark bands + SOR sample rates (public sources, documented)
-- [ ] T-210 `BE` S — ECON-01..04, ENV-01..03
-- [ ] T-211 `AI` M — NARR-01..04 LLM checks with citation validation
-- [ ] T-212 `AI` S — Comment Writer agent
-- [ ] T-213 `BE` S — Re-run dependent checks on fact edit
+- [x] T-201 `BE` M — Rule YAML schema + loader + registry + runner + `unable_to_evaluate`
+- [x] T-202 `BE` M — Findings composer: message/comment templates, dedupe_key, evidence attach, stale handling
+- [x] T-203 `DOM` M — KB tables: design speeds, widths, gradients, e/f, clearances, code editions, checklist, cost norms (`kb/*.yaml`, all marked `verify`)
+- [x] T-204 `BE` M — COMP-01..06, 08 presence checks — *COMP-07 (sensitivity analysis present) not implemented*
+- [x] T-205 `BE` L — CONS-01..10 consistency checks
+- [x] T-206 `BE` M — GEOM-01..08 — *GEOM-09 (junction spacing) not implemented*
+- [x] T-207 `BE` M — PAVE-01..05 (incl. msa recompute)
+- [x] T-208 `BE` M — COST-01..05, 07 — *COST-06 (earthwork vs profile) not implemented; PAVE-05 covers pavement quantities*
+- [x] T-209 `DOM` M — Cost/km bands + SOR rates — *synthetic placeholders, must be replaced with real benchmark data*
+- [x] T-210 `BE` S — ECON-01..03, ENV-01..03 — *ECON-04 not implemented; ENV-01 checks clearance status, not GIS forest crossing*
+- [x] T-211 `AI` M — NARR-02 deterministic; NARR-01/03/04 LLM checks with verified citations — *not yet run against a live LLM*
+- [x] T-212 `AI` S — Suggested comments from per-rule templates — *LLM comment-writer agent not needed so far*
+- [x] T-213 `BE` S — Re-run checks on fact edit; reviewer decisions kept, stale findings retained
 
 ## Phase 3 — Reviewer UI
 - [ ] T-301 `FE` S — Design tokens + base components (DESIGN_SYSTEM.md)

@@ -15,7 +15,7 @@ from app.schemas import ProjectStatus
 from app.services.pipeline import process_project
 
 router = APIRouter(tags=["processing"])
-TERMINAL = {"extracted", "failed", "uploaded", "draft"}
+TERMINAL = {"reviewed", "extracted", "failed", "uploaded", "draft"}
 
 
 def _run_inline(Session, project_id: uuid.UUID) -> None:  # noqa: N803

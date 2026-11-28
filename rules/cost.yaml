@@ -1,0 +1,60 @@
+- id: COST-01
+  title: BOQ arithmetic
+  category: cost
+  severity: critical
+  check: boq_arithmetic
+  params: {tolerance_rs: 1.0}
+  reference: "Arithmetic check"
+  message: "{what}: stated {stated}, computed {computed_value} (difference {diff})."
+  comment: "{what} is stated as Rs {stated} but works out to Rs {computed_value}. Consultant to correct the BOQ."
+  verify: false
+
+- id: COST-02
+  title: Rates within tolerance of Schedule of Rates
+  category: cost
+  severity: major
+  check: rate_vs_sor
+  reference: "Applicable SOR (kb/sor_*.yaml)"
+  message: "Item {item} ({desc}): rate Rs {rate} is {dev:+.0f}% vs SOR Rs {sor}."
+  comment: "Rate of item {item} ({desc}) is Rs {rate}, {dev:+.0f}% from the SOR rate of Rs {sor}. Consultant to furnish rate analysis or revise."
+  verify: true
+
+- id: COST-03
+  title: Civil cost per km within benchmark band
+  category: cost
+  severity: major
+  check: cost_per_km
+  reference: "Benchmark band (kb/cost_benchmarks.yaml - synthetic for demo)"
+  message: "Civil cost Rs {per_km} crore/km is outside the {config} {terrain} band {lo}-{hi}."
+  comment: "Civil cost works out to Rs {per_km} crore/km, outside the benchmark band of Rs {lo}-{hi} crore/km for {config} in {terrain} terrain. Consultant to justify."
+  verify: true
+
+- id: COST-04
+  title: Percentage heads within norms
+  category: cost
+  severity: minor
+  check: percent_heads
+  reference: "MoRTH estimate norms (verify current circular)"
+  message: "{head}: {pct}% exceeds the norm of {limit}%."
+  comment: "{head} at {pct}% exceeds the norm of {limit}%. Consultant to justify."
+  verify: true
+
+- id: COST-05
+  title: Duplicate BOQ items
+  category: cost
+  severity: major
+  check: boq_duplicates
+  reference: "BOQ hygiene"
+  message: "Items {a} and {b} have the same description and unit ('{desc}')."
+  comment: "BOQ items {a} and {b} appear to be duplicates ('{desc}'). Consultant to verify."
+  verify: false
+
+- id: COST-07
+  title: BOQ units consistent with item type
+  category: cost
+  severity: minor
+  check: boq_units
+  reference: "BOQ hygiene"
+  message: "Item {item} ('{desc}') is measured in '{unit}'; expected one of {expected}."
+  comment: "Unit of item {item} ('{desc}') is '{unit}', not a usual unit for this item ({expected}). Consultant to verify."
+  verify: false

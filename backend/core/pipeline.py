@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 from core.extract.facts import Fact
 from core.extract.run import extract_document
@@ -20,6 +21,9 @@ from core.ingest.types import DocumentData
 from core.ingest.xlsx import parse_xlsx
 from core.llm import LLMClient
 from core.model.builder import ProjectModel, build_model
+
+if TYPE_CHECKING:
+    from core.engine.types import Finding, Rule
 
 SUPPORTED = {".pdf": "pdf", ".xlsx": "xlsx", ".xlsm": "xlsx"}
 Progress = Callable[[str, str, int, int], None]  # (filename, stage, done, total)
@@ -69,3 +73,33 @@ def extract_package(
         facts += process_document(doc, llm)
     verify(facts, docs)
     return PackageResult(docs, facts, build_model(facts))
+
+
+def review(
+    result: PackageResult,
+    llm: LLMClient | None = None,
+    kb: dict[str, Any] | None = None,
+    rules: list[Rule] | None = None,
+) -> list[Finding]:
+    """Run the rule engine over an extracted package. Returns core.engine.types.Finding objects."""
+    from core.engine.context import PageRef, ReviewContext
+    from core.engine.loader import load_rules
+    from core.engine.runner import run_rules
+    from core.kb import load_kb
+
+    pages = [PageRef(d.filename, p.page_no, p.section) for d in result.documents.values() for p in d.pages]
+    texts = {(d.filename, p.page_no): p.text for d in result.documents.values() for p in d.pages}
+    ctx = ReviewContext(
+        result.model,
+        pages,
+        kb if kb is not None else load_kb(),
+        llm,
+        page_text=lambda doc, page: texts.get((doc, page), ""),
+    )
+    return run_rules(ctx, rules if rules is not None else load_rules())
+
+
+def review_package(package: Path | Iterable[Path], llm: LLMClient | None = None) -> list[dict[str, Any]]:
+    """Extract + review; findings in the evaluation format (see eval/score.py)."""
+    res = extract_package(package, llm)
+    return [f.to_eval() for f in review(res, llm)]

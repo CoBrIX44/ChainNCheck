@@ -1,0 +1,69 @@
+- id: COMP-01
+  title: Mandatory DPR chapters present
+  category: completeness
+  severity: major
+  check: required_sections
+  reference: "MoRTH DPR RFP - DPR checklist (DPR stage)"
+  message: "Chapter '{label}' was not found in the submission."
+  comment: "The DPR does not contain the chapter '{label}' required at DPR stage ({ref}). Consultant to include it."
+  verify: true
+
+- id: COMP-02
+  title: Mandatory annexures present
+  category: completeness
+  severity: major
+  check: required_annexures
+  reference: "MoRTH DPR RFP - DPR checklist; IRC:SP:19"
+  message: "Annexure '{label}' was not found in the submission."
+  comment: "Annexure '{label}' (raw survey/investigation data) is not furnished ({ref}). Consultant to submit it."
+  verify: true
+
+- id: COMP-03
+  title: Required drawings present (plan & profile, TCS, GAD for every structure)
+  category: completeness
+  severity: major
+  check: required_drawings
+  reference: "MoRTH DPR RFP - drawing volume requirements"
+  message: "{what}"
+  comment: "{what} Consultant to furnish the missing drawing(s) ({ref})."
+  verify: true
+
+- id: COMP-04
+  title: Clearance status reported for all applicable clearances
+  category: completeness
+  severity: major
+  check: required_clearances
+  reference: "MoRTH DPR RFP - Land Acquisition & Clearances stage"
+  message: "No status reported for {label} clearance."
+  comment: "The status of {label} clearance is not reported ({ref}). Consultant to report the status or certify that it is not applicable."
+  verify: true
+
+- id: COMP-05
+  title: Land acquisition schedules present
+  category: completeness
+  severity: major
+  check: land_schedules_present
+  reference: "MoRTH DPR RFP - Land Acquisition stage; NH Act 1956 s.3A"
+  message: "No land acquisition schedule (village-wise area and notification stage) was found."
+  comment: "Village-wise land acquisition schedules with notification status are not furnished ({ref})."
+  verify: true
+
+- id: COMP-06
+  title: Road safety audit included
+  category: completeness
+  severity: minor
+  check: road_safety_present
+  reference: "MoRTH DPR RFP; IRC:SP:88 (road safety audit)"
+  message: "No road safety audit / road safety chapter was found."
+  comment: "Road safety audit at DPR stage is not included ({ref})."
+  verify: true
+
+- id: COMP-08
+  title: Unfilled placeholders
+  category: completeness
+  severity: minor
+  check: placeholders
+  reference: "General drafting quality"
+  message: "Placeholder text '{token}' found."
+  comment: "Placeholder '{token}' left unfilled on {where}. Consultant to complete the information."
+  verify: false

@@ -96,6 +96,11 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--findings-dir", type=Path)
     ap.add_argument("--variant", default="defected", help="defected variant to score (e.g. defected_scanned)")
+    ap.add_argument(
+        "--clean-variant",
+        default=None,
+        help="clean variant for false alarms (default: 'clean', or 'clean_scanned' for *_scanned)",
+    )
     ap.add_argument("--label", default=None)
     ap.add_argument("--min-recall", type=float)
     ap.add_argument("--min-precision", type=float)
@@ -110,9 +115,12 @@ def main(argv: list[str] | None = None) -> int:
 
     findings, source = load_findings(args.variant, args.findings_dir)
     defected = score(findings, expected)
+    clean_variant = args.clean_variant or ("clean_scanned" if args.variant.endswith("_scanned") else "clean")
     clean = None
-    if (GOLDEN / "clean").exists() and (not args.findings_dir or (args.findings_dir / "clean.json").exists()):
-        clean = score(load_findings("clean", args.findings_dir)[0], [])
+    if (GOLDEN / clean_variant).exists() and (
+        not args.findings_dir or (args.findings_dir / f"{clean_variant}.json").exists()
+    ):
+        clean = score(load_findings(clean_variant, args.findings_dir)[0], [])
 
     label = args.label or f"{_git_sha()}-{args.variant}"
     REPORTS.mkdir(parents=True, exist_ok=True)
@@ -123,7 +131,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"recall:    {defected.recall:.0%}  ({len(defected.detected)}/{defected.planted} defects)")
     print(f"precision: {defected.precision:.0%}  (TP {len(defected.tp)}, FP {len(defected.fp)})")
     if clean is not None:
-        print(f"clean false alarms: {clean.false_alarms}")
+        print(f"clean false alarms ({clean_variant}): {clean.false_alarms}")
     print(f"report:    {out}")
 
     failed = []

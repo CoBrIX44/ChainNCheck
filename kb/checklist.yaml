@@ -1,0 +1,37 @@
+# Completeness checklist (DPR stage), condensed from the MoRTH DPR RFP checklist and common
+# DPR structure. Section names are the classifier's taxonomy (core/ingest/classify.py).
+verify: true
+dpr:
+  required_sections:
+    executive_summary: "Executive Summary"
+    introduction: "Introduction"
+    existing_conditions: "Existing road / inventory"
+    surveys: "Surveys and investigations"
+    traffic: "Traffic surveys and analysis"
+    design_standards: "Design standards"
+    geometric_design: "Alignment and geometric design"
+    pavement: "Pavement design"
+    structures: "Structures"
+    junctions: "Junctions"
+    environment: "Environment, forest and social aspects"
+    land_acquisition: "Land acquisition"
+    cost_estimate: "Cost estimate"
+    economics: "Economic and financial analysis"
+    conclusions: "Conclusions and recommendations"
+  road_safety_section: road_safety
+  required_annexures:
+    annex_traffic_counts: "Classified traffic volume count sheets"
+    annex_axle_load: "Axle load survey"
+    annex_soil: "Subgrade soil / material investigation results"
+  required_drawings:
+    drawing_plan_profile: "Plan and profile"
+    drawing_tcs: "Typical cross sections"
+  gad_required_for: [major_bridge, minor_bridge, box_culvert, vup, pup, lvup, rob, rub, flyover]
+  required_clearances:
+    forest: "forest"
+    wildlife: "wildlife"
+    environment: "environment"
+    crz: "\\bcrz\\b|coastal"
+    utility: "utilit"
+  railway_clearance_if: [rob, rub]
+  railway_clearance: "railway"

@@ -1,0 +1,79 @@
+- id: GEOM-01
+  title: Design speed appropriate for terrain
+  category: geometric
+  severity: major
+  check: design_speed_terrain
+  reference: "IRC:SP:84 / IRC:73 - design speed table (verify edition)"
+  message: "Design speed {speed} km/h on {terrain} terrain ({range}) is below the {level} {limit} km/h."
+  comment: "Design speed of {speed} km/h adopted for {terrain} terrain ({range}) is below the {level} design speed of {limit} km/h ({ref}). Consultant to justify or revise."
+  verify: true
+
+- id: GEOM-02
+  title: Horizontal curve radius not below minimum for design speed
+  category: geometric
+  severity: critical
+  check: curve_radius
+  reference: "IRC:73 / IRC:SP:84 - R_min = V^2 / 127(e + f)"
+  message: "Curve {id} at {at}: radius {radius} m < minimum {rmin} m for {speed} km/h (e = {e}, f = {f})."
+  comment: "Radius of curve {id} at {at} is {radius} m, below the minimum of {rmin} m for a design speed of {speed} km/h ({ref}). Consultant to revise the alignment or the design speed with justification."
+  verify: true
+
+- id: GEOM-03
+  title: Superelevation within maximum
+  category: geometric
+  severity: major
+  check: superelevation_max
+  reference: "IRC:73 / IRC:SP:84 - maximum superelevation"
+  message: "Curve {id} at {at}: superelevation {e} exceeds maximum {emax} for {terrain} terrain."
+  comment: "Superelevation of {e} at curve {id} ({at}) exceeds the maximum of {emax} ({ref})."
+  verify: true
+
+- id: GEOM-04
+  title: Gradient within ruling gradient for terrain
+  category: geometric
+  severity: major
+  check: gradient_limit
+  reference: "IRC:73 / IRC:SP:84 - ruling gradients"
+  message: "Gradient {grade}% ({range}) exceeds the ruling {limit}% for {terrain} terrain."
+  comment: "Gradient of {grade}% between {range} exceeds the ruling gradient of {limit}% for {terrain} terrain ({ref}). Consultant to review the profile or justify."
+  verify: true
+
+- id: GEOM-05
+  title: Cross-section elements not below manual minima
+  category: geometric
+  severity: major
+  check: cross_section_minimum
+  reference: "IRC:SP:84 - typical cross section (verify edition)"
+  message: "{dim} {value} m is below the minimum {minimum} m."
+  comment: "{dim} of {value} m adopted in the design standards is below the minimum {minimum} m ({ref}). Consultant to revise."
+  verify: true
+
+- id: GEOM-06
+  title: Vertical clearance at grade-separated structures
+  category: geometric
+  severity: critical
+  check: vertical_clearance
+  reference: "IRC:SP:84 - vertical clearance; Railway standards for ROB"
+  message: "{id} ({type}) at {at}: vertical clearance {vc} m < required {req} m."
+  comment: "Vertical clearance of {vc} m at {id} ({at}) is less than the required {req} m ({ref}). Consultant to revise the profile/structure."
+  verify: true
+
+- id: GEOM-07
+  title: Lane addition justified by traffic
+  category: geometric
+  severity: major
+  check: lane_need
+  reference: "IRC:64 / IRC:SP:84 - capacity and level of service (verify)"
+  message: "Highest base-year traffic {pcu} PCU/day is below {threshold} PCU/day, the indicative 2-lane service volume."
+  comment: "Base-year traffic of {pcu} PCU/day does not appear to justify four-laning (indicative 2-lane service volume {threshold} PCU/day, {ref}). Consultant to justify the lane requirement."
+  verify: true
+
+- id: GEOM-08
+  title: Right of way accommodates proposed cross-section
+  category: geometric
+  severity: minor
+  check: row_footprint
+  reference: "IRC:SP:84 - ROW"
+  message: "ROW {row} m is less than the cross-section footprint {footprint} m."
+  comment: "The proposed cross-section ({footprint} m) does not fit within the ROW of {row} m ({ref})."
+  verify: true
