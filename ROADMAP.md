@@ -1,0 +1,46 @@
+# Roadmap — ChainNCheck
+
+Assumes a **7-day** hackathon build (compress proportionally if shorter; cut line in
+[SCOPE.md](SCOPE.md) §5). Task IDs refer to [TASKS.md](TASKS.md).
+
+## Phase 0 — Foundation (Day 1, morning)
+- Repo scaffold, docker compose, DB migrations, auth stub, CI lint/test.
+- **Golden DPR v0**: assemble a ~150-page synthetic DPR (+ BOQ.xlsx) and a `defects.yaml` with
+  20 planted defects. *Built first so every later phase is measured.*
+- **Milestone M0:** `docker compose up` → API health, web shell, eval harness prints 0 % recall.
+
+## Phase 1 — Ingestion & extraction (Day 1 pm – Day 3)
+- Upload, page split, parse, OCR fallback, page classifier.
+- Extractors: project metadata, chainage segments, structures list, BOQ (xlsx + PDF tables),
+  traffic & pavement design, cost abstract, clearances.
+- Fact verifier + Project Model builder + chainage index.
+- **M1:** golden DPR → ≥ 90 % of key facts extracted with provenance.
+
+## Phase 2 — Check engine (Day 3 – Day 5)
+- Rule loader/runner, findings composer, dedupe.
+- Implement ★ top-25 checks first (COMP, CONS, GEOM, PAVE, COST), then remaining.
+- KB parameter tables for codes used.
+- **M2:** eval recall ≥ 70 % on golden DPR.
+
+## Phase 3 — Reviewer UI (Day 4 – Day 6, parallel with Phase 2)
+- Upload + pipeline status, findings dashboard, evidence viewer, actions, comment matrix export.
+- Fact review panel.
+- **M3:** full UF-1 flow works end-to-end in the browser.
+
+## Phase 4 — AI depth & differentiation (Day 5 – Day 6)
+- NARR checks (LLM with citations), chainage strip, completeness scorecard, cost benchmark.
+- Ask-the-DPR (if time).
+- **M4:** eval recall ≥ 85 %, precision ≥ 80 %.
+
+## Phase 5 — Hardening & demo (Day 7)
+- Performance pass (500 pages < 10 min), error states, seed demo project.
+- Pitch deck, 3-minute demo script, recorded fallback video.
+- **M5:** Demo-ready; DoD release checklist green.
+
+## Post-hackathon (pilot path)
+
+| Horizon | Items |
+|---|---|
+| 0–3 months | Pilot with one NHAI PIU / MoRTH RO on real past DPRs; calibrate thresholds with domain experts; Rule admin UI; on-prem LLM |
+| 3–6 months | Re-submission diff & comment closure; drawing vision checks; GIS overlay (forest/water/eco-sensitive zones); Hindi UI |
+| 6–12 months | Integrations: PM GatiShakti NMP (alignment layers), INFRACON (consultant records), e-Office; historical cost database for benchmarking; learning from reviewer accept/reject decisions |

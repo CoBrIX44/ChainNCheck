@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: chain
+          POSTGRES_PASSWORD: chain
+          POSTGRES_DB: chainncheck
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U chain -d chainncheck" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --python 3.12
+      - name: Lint
+        run: uv run ruff check . ../eval && uv run ruff format --check . ../eval
+      - name: Types
+        run: uv run mypy
+      - name: Migrations (Postgres up/down/up)
+        env:
+          DATABASE_URL: postgresql+psycopg://chain:chain@localhost:5432/chainncheck
+        run: uv run alembic upgrade head && uv run alembic downgrade base && uv run alembic upgrade head
+      - name: Tests
+        run: uv run pytest
+      - name: Golden DPR + seeded-defect eval
+        run: |
+          uv run python ../eval/golden/build.py
+          uv run python ../eval/run.py --label ci
+        # Phase 0: report only. From Phase 2 add: --min-recall 0.7 ; Phase 4: 0.85 / --min-precision 0.8
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eval-report
+          path: eval/reports/
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm build

@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+/* Design tokens — see DESIGN_SYSTEM.md */
+:root {
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --border: #e3e6eb;
+  --text: #14181f;
+  --text-muted: #5b6473;
+  --primary: #1f4e8c;
+  --accent: #0f7b6c;
+  --sev-critical: #b42318;
+  --sev-major: #c4590a;
+  --sev-minor: #a27b00;
+  --sev-info: #2e6bb0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1216;
+    --surface: #171b21;
+    --border: #2a3039;
+    --text: #e8ebf0;
+    --text-muted: #9aa3b2;
+    --primary: #5b8fd6;
+    --accent: #3cc0aa;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-primary: var(--primary);
+  --color-accent: var(--accent);
+  --color-sev-critical: var(--sev-critical);
+  --color-sev-major: var(--sev-major);
+  --color-sev-minor: var(--sev-minor);
+  --color-sev-info: var(--sev-info);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-mono);
+  --radius-md: 6px;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}

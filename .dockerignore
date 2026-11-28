@@ -1,0 +1,10 @@
+**/node_modules
+**/.next
+**/.venv
+**/__pycache__
+**/*.db
+eval/golden/out
+eval/reports
+data
+.git
+.env

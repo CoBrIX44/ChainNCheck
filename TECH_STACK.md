@@ -1,0 +1,83 @@
+# Tech Stack — ChainNCheck
+
+Chosen for: hackathon speed, strong Python document/AI ecosystem, single-machine demo, and a path
+to on-prem deployment.
+
+## Backend
+
+| Layer | Choice | Why |
+|---|---|---|
+| Language | **Python 3.12** | Best PDF/OCR/ML ecosystem |
+| API | **FastAPI** + Pydantic v2 | Typed schemas shared with extraction; OpenAPI for the frontend |
+| Jobs | **Celery** + **Redis** (or RQ if simpler) | Long-running parse/extract/check jobs; per-document parallelism |
+| DB | **PostgreSQL 16** + **pgvector** | Relational project model + embeddings in one store. Models are portable (JSON/vector variants) so tests and Docker-less dev run on SQLite |
+| ORM / migrations | SQLAlchemy 2 + Alembic | |
+| Object storage | Local FS volume (MinIO optional) | Original files, page images |
+| Progress events | Server-Sent Events | Simple live pipeline status |
+
+## Document processing
+
+| Need | Choice | Fallback |
+|---|---|---|
+| PDF text + layout | **PyMuPDF** (fitz) | pdfplumber |
+| Layout / structure / tables | **Docling** | Camelot / pdfplumber tables |
+| OCR (scanned pages) | **PaddleOCR** (good on tables) | Tesseract 5 |
+| Excel BOQ | openpyxl + pandas | |
+| Page images for viewer & vision | PyMuPDF render @150 dpi | |
+
+## AI
+
+| Use | Model (via provider adapter) | Notes |
+|---|---|---|
+| Page/section classification | `claude-haiku-5-5` | cheap, fast; ToC heuristics first |
+| Structured fact extraction | `claude-sonnet-5-5` with JSON-schema tool output | temperature 0, cached by (page hash, schema version) |
+| Narrative/complex reasoning checks, Q&A | `claude-opus-5-5` (fallback sonnet) | only on retrieved chunks, never whole DPR |
+| Drawing reading (P2) | Claude vision on rendered pages | |
+| Embeddings | `bge-m3` (local, multilingual) via sentence-transformers | keeps embeddings on-prem |
+| On-prem option | Ollama / vLLM + open-weights model behind same adapter | for sovereign deployments |
+
+Prompt caching is used for the long, fixed system prompts (schema + instructions).
+
+## Rules engine
+
+- Rules defined in **YAML** (`rules/*.yaml`) + Python check functions registered by ID.
+- Formula evaluation with a safe expression evaluator (`simpleeval`) for simple threshold rules;
+  complex checks as Python functions.
+- Units via **pint** (km/m, %, cum/sqm) to avoid unit bugs.
+
+## Frontend
+
+| Layer | Choice |
+|---|---|
+| Framework | **Next.js 16** (App Router, React 19) + TypeScript; Tailwind v4 |
+| UI | Tailwind CSS + shadcn/ui (Radix) |
+| Data | TanStack Query; types generated from OpenAPI (`openapi-typescript`) |
+| PDF viewer | **react-pdf / PDF.js** with highlight overlay |
+| Tables | TanStack Table |
+| Charts / chainage strip | Custom SVG + visx |
+| Spreadsheet export | Server-side openpyxl; PDF via WeasyPrint |
+
+## Tooling
+
+| Purpose | Tool |
+|---|---|
+| Python deps | **uv** |
+| Lint/format | ruff, mypy (strict on `core/`), eslint, prettier |
+| Tests | pytest, pytest-asyncio, Hypothesis (rule math), Playwright (e2e), Vitest (web) |
+| Containers | Docker + docker compose |
+| CI | GitHub Actions: lint → unit → eval (golden DPR) → build |
+| Observability | structlog JSON logs; Langfuse (self-hosted) for LLM traces & cost |
+
+## Environment variables
+
+```
+DATABASE_URL=postgresql+psycopg://chain:chain@db:5432/chainncheck
+REDIS_URL=redis://redis:6379/0
+STORAGE_DIR=/data/files
+LLM_PROVIDER=anthropic        # anthropic | ollama | vllm
+ANTHROPIC_API_KEY=            # never commit
+MODEL_CLASSIFY=claude-haiku-5-5
+MODEL_EXTRACT=claude-sonnet-5-5
+MODEL_REASON=claude-opus-5-5
+EMBED_MODEL=BAAI/bge-m3
+```

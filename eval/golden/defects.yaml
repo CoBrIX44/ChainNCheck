@@ -1,0 +1,155 @@
+# Planted defects for the golden DPR (defected variant).
+#
+#   slot:      renderer slot to override (see eval/golden/render.py)
+#   override:  {set: v} | {add: delta} | {mul: factor}, applied to the clean value
+#   expect:    rule IDs, any one of which counts as detecting the defect
+#   locate:    optional slot whose recorded location(s) the finding should point to
+#              (defaults to `slot`); for consistency defects any recorded location counts
+#   tolerated: rule IDs that may legitimately fire as a side effect (neither TP nor FP)
+#
+# Rule IDs refer to FEATURES.md section 3.
+defects:
+  - id: D01
+    desc: Executive summary states project length 49.6 km (actual 48.6 km)
+    slot: exec_summary.length_km
+    override: {set: 49.6}
+    expect: [CONS-01]
+    severity: critical
+
+  - id: D02
+    desc: Last plan & profile sheet ends at km 48+900 instead of km 48+600
+    slot: drawings.pp.last_sheet.end_km
+    override: {set: 48.9}
+    expect: [CONS-02, CONS-01]
+    severity: major
+
+  - id: D03
+    desc: Homogeneous section S2 starts at km 12+800, leaving a gap after S1 (ends km 12+500)
+    slot: design_standards.segment.S2.from_km
+    override: {set: 12.8}
+    expect: [CONS-03]
+    severity: major
+
+  - id: D04
+    desc: Executive summary reports 9 minor bridges; structures list and GADs have 8
+    slot: exec_summary.count.minor_bridge
+    override: {set: 9}
+    expect: [CONS-04]
+    severity: critical
+
+  - id: D05
+    desc: GAD for box culvert CUL-17 missing from drawings volume
+    slot: drawings.gad.CUL-17.include
+    override: {set: false}
+    locate: structures_list.CUL-17.chainage
+    expect: [COMP-03, CONS-04]
+    severity: major
+
+  - id: D06
+    desc: GAD title block of MNB-5 shows chainage 250 m off the structures list
+    slot: drawings.gad.MNB-5.chainage
+    override: {add: 0.25}
+    expect: [CONS-05]
+    severity: major
+
+  - id: D07
+    desc: Rolling-terrain TCS shows carriageway 2 x 7.5 m; design standards say 7.0 m
+    slot: drawings.tcs.rolling.carriageway_w
+    override: {set: 7.5}
+    expect: [CONS-06]
+    severity: major
+
+  - id: D08
+    desc: Executive summary TPC is Rs 37.40 crore higher than the cost abstract
+    slot: exec_summary.tpc_cr
+    override: {add: 374000000}
+    expect: [CONS-07]
+    severity: critical
+
+  - id: D09
+    desc: Pavement design uses 3900 CVPD; traffic chapter derives 4200 CVPD
+    slot: pavement.cvpd
+    override: {set: 3900}
+    expect: [CONS-08]
+    tolerated: [PAVE-01]
+    severity: major
+
+  - id: D10
+    desc: Conclusions refer to a different project (copy-paste from another DPR)
+    slot: conclusions.project_name_text
+    override: {set: "Rampura - Sohagpur Section of NH-1187"}
+    expect: [CONS-09, NARR-04]
+    severity: major
+
+  - id: D11
+    desc: Curve C-09 (km 38+400, rolling, 80 km/h) radius 180 m, below minimum (~229 m)
+    slot: curves.C-09.radius_m
+    override: {set: 180}
+    expect: [GEOM-02]
+    severity: critical
+
+  - id: D12
+    desc: Grade V-21 (km 40-42, rolling) is 4.1 %, above ruling gradient 3.3 %
+    slot: grades.V-21.gradient_pct
+    override: {set: 4.1}
+    expect: [GEOM-04]
+    severity: major
+
+  - id: D13
+    desc: Paved shoulder 1.0 m in design standards (manual requires 1.5 m)
+    slot: design_standards.paved_shoulder_w
+    override: {set: 1.0}
+    expect: [GEOM-05]
+    tolerated: [CONS-06]
+    severity: major
+
+  - id: D14
+    desc: VUP-2 vertical clearance 5.0 m (minimum 5.5 m)
+    slot: structures_list.VUP-2.vertical_clearance_m
+    override: {set: 5.0}
+    expect: [GEOM-06]
+    severity: critical
+
+  - id: D15
+    desc: Reported design traffic 98 msa; recomputation from inputs gives ~133 msa
+    slot: pavement.design_msa_reported
+    override: {set: 98.0}
+    expect: [PAVE-01]
+    severity: critical
+
+  - id: D16
+    desc: Pavement designed to superseded IRC:37-2012
+    slot: pavement.code_ref
+    override: {set: "IRC:37-2012"}
+    expect: [PAVE-02, NARR-02]
+    severity: major
+
+  - id: D17
+    desc: Design CBR 10 % while soil investigation supports 8 %
+    slot: pavement.cbr
+    override: {set: 10.0}
+    expect: [PAVE-04]
+    severity: major
+
+  - id: D18
+    desc: BOQ item 4.03 (DBM) amount does not equal quantity x rate
+    slot: boq.4.03.amount
+    override: {add: 12500000}
+    expect: [COST-01]
+    tolerated: [COST-03]
+    severity: critical
+
+  - id: D19
+    desc: BOQ item 3.02 (WMM) rate 40 % above SOR
+    slot: boq.3.02.rate
+    override: {mul: 1.4}
+    expect: [COST-02]
+    tolerated: [COST-03]
+    severity: major
+
+  - id: D20
+    desc: Forest clearance status left as placeholder "TBD"
+    slot: environment.forest_status_text
+    override: {set: "Stage-I approval: TBD"}
+    expect: [COMP-08, COMP-04]
+    severity: minor

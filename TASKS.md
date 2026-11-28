@@ -1,0 +1,75 @@
+# Tasks — ChainNCheck
+
+Status: `[ ]` todo · `[~]` in progress · `[x]` done (only when [DEFINITION_OF_DONE.md](DEFINITION_OF_DONE.md) is met).
+Size: S ≤ 2 h · M ≤ 4 h · L ≤ 1 day. Owner tags: `BE` backend · `AI` extraction/LLM · `FE` frontend · `DOM` domain.
+
+## Phase 0 — Foundation
+- [x] T-001 `BE` S — Scaffold repo layout per ARCHITECTURE §10; uv project; Next.js app
+- [x] T-002 `BE` S — docker-compose: db (pgvector), redis, api, worker, web
+- [x] T-003 `BE` M — SQLAlchemy models + Alembic migration for DATABASE.md tables
+- [x] T-004 `BE` S — Auth (email/password, JWT cookie, roles) + project membership guard
+- [x] T-005 `BE` S — CI: ruff, mypy, pytest, eslint, build
+- [x] T-006 `DOM` L — Build golden DPR v0 (synthetic ~135 pp PDF + BOQ.xlsx) from templates — `eval/golden/` (clean / defected / scanned variants)
+- [x] T-007 `DOM` M — `eval/golden/defects.yaml`: 20 planted defects mapped to rule IDs + locations
+- [x] T-008 `BE` M — Eval harness `eval/run.py`: match findings to planted defects → recall/precision report
+
+## Phase 1 — Ingestion & extraction
+- [ ] T-101 `BE` M — Upload API (chunked), file hashing, storage, document records
+- [ ] T-102 `BE` M — PDF parse with PyMuPDF: page text + word bboxes; page images
+- [ ] T-103 `AI` M — OCR fallback (PaddleOCR) with text-density detector
+- [ ] T-104 `AI` M — Docling layout + table extraction to normalized table JSON
+- [ ] T-105 `AI` M — Section classifier (ToC heuristics + haiku fallback) + taxonomy enum
+- [ ] T-106 `AI` M — LLM adapter: provider switch, JSON-schema tools, cache, retries, tracing
+- [ ] T-107 `AI` M — Extractor: project metadata (name, NH no., length, chainages, lane config, terrain, design speed)
+- [ ] T-108 `AI` L — Extractor: structures list (table parser + LLM header mapping)
+- [ ] T-109 `BE` M — Extractor: BOQ from xlsx (bills, items, qty, rate, amount)
+- [ ] T-110 `AI` M — Extractor: BOQ/abstract tables from PDF
+- [ ] T-111 `AI` M — Extractor: traffic (AADT, PCU, growth, VDF, LDF) & pavement design (msa, CBR, layers, code ref)
+- [ ] T-112 `AI` M — Extractor: segments/TCS, curves, gradients (from design chapter tables)
+- [ ] T-113 `AI` S — Extractor: clearances & LA status
+- [ ] T-114 `BE` M — Fact verifier (quote-on-page, units via pint, ranges)
+- [ ] T-115 `BE` M — Project Model builder: canonical values, typed tables, chainage interval index
+- [ ] T-116 `BE` S — Chunk + embed (bge-m3) into pgvector
+- [ ] T-117 `BE` S — SSE pipeline progress events
+
+## Phase 2 — Check engine
+- [ ] T-201 `BE` M — Rule YAML schema + loader + registry + runner + `unable_to_evaluate`
+- [ ] T-202 `BE` M — Findings composer: message/comment templates, dedupe_key, evidence attach, stale handling
+- [ ] T-203 `DOM` M — KB tables: design speeds, lane/shoulder/median widths, gradients, e/f, clearances, code editions (mark `verify`)
+- [ ] T-204 `BE` M — COMP-01..08 presence checks
+- [ ] T-205 `BE` L — CONS-01..10 consistency checks
+- [ ] T-206 `BE` M — GEOM-01..09
+- [ ] T-207 `BE` M — PAVE-01..05 (incl. msa recompute)
+- [ ] T-208 `BE` M — COST-01..07 (incl. BOQ arithmetic, rate deviation)
+- [ ] T-209 `DOM` M — Cost/km benchmark bands + SOR sample rates (public sources, documented)
+- [ ] T-210 `BE` S — ECON-01..04, ENV-01..03
+- [ ] T-211 `AI` M — NARR-01..04 LLM checks with citation validation
+- [ ] T-212 `AI` S — Comment Writer agent
+- [ ] T-213 `BE` S — Re-run dependent checks on fact edit
+
+## Phase 3 — Reviewer UI
+- [ ] T-301 `FE` S — Design tokens + base components (DESIGN_SYSTEM.md)
+- [ ] T-302 `FE` S — Generated API client (openapi-typescript) + TanStack Query setup
+- [ ] T-303 `FE` M — Projects list + create project + upload with progress
+- [ ] T-304 `FE` S — Pipeline stepper (SSE)
+- [ ] T-305 `FE` L — Findings dashboard: filters, grouping, keyboard nav
+- [ ] T-306 `FE` L — Evidence viewer (PDF.js highlights, xlsx cell view, ComputedVsReported)
+- [ ] T-307 `FE` M — Reviewer actions + comment editor + undo
+- [ ] T-308 `FE` M — Fact review panel
+- [ ] T-309 `BE` M — Comment matrix export XLSX + PDF
+- [ ] T-310 `FE` S — Manual observation from page selection
+
+## Phase 4 — Differentiators
+- [ ] T-401 `FE` L — Chainage strip visualization
+- [ ] T-402 `FE` S — Completeness scorecard + approver summary
+- [ ] T-403 `FE` S — Cost benchmark panel
+- [ ] T-404 `AI` M — Ask-the-DPR (retrieval + citations) — P1
+- [ ] T-405 `FE` M — Rule admin + dry run — P1
+
+## Phase 5 — Hardening & demo
+- [ ] T-501 `BE` M — Perf: parallel per-document workers, 500 pp < 10 min
+- [ ] T-502 `FE` S — Error/empty states pass
+- [ ] T-503 `BE` S — Seed demo project script
+- [ ] T-504 `ALL` M — Playwright e2e for UF-1
+- [ ] T-505 `ALL` M — Pitch deck + demo script + backup recording
+- [ ] T-506 `DOM` S — Final sign-off of `verify: true` thresholds used in demo

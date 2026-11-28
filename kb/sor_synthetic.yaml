@@ -1,0 +1,29 @@
+# SYNTHETIC Schedule of Rates for the golden test DPR.
+# These are made-up, order-of-magnitude rates (Rs) for testing COST-02 only.
+# Do NOT use as real benchmark data.
+source: synthetic
+currency: INR
+items:
+  "1.01": {desc: "Clearing and grubbing road land", unit: ha, rate: 32000}
+  "1.02": {desc: "Dismantling of existing culverts and structures", unit: cum, rate: 1450}
+  "1.03": {desc: "Cutting of trees including removal of roots (girth 300-600 mm)", unit: nos, rate: 1200}
+  "2.01": {desc: "Construction of embankment with approved material", unit: cum, rate: 285}
+  "2.02": {desc: "Construction of subgrade and earthen shoulders", unit: cum, rate: 340}
+  "2.03": {desc: "Excavation for roadway in soil", unit: cum, rate: 190}
+  "3.01": {desc: "Granular sub-base (GSB), close graded", unit: cum, rate: 1850}
+  "3.02": {desc: "Wet mix macadam (WMM) base", unit: cum, rate: 2350}
+  "4.01": {desc: "Prime coat over granular base", unit: sqm, rate: 52}
+  "4.02": {desc: "Tack coat", unit: sqm, rate: 18}
+  "4.03": {desc: "Dense bituminous macadam (DBM) Grade II", unit: cum, rate: 9800}
+  "4.04": {desc: "Bituminous concrete (BC) Grade II", unit: cum, rate: 11500}
+  "5.01": {desc: "RCC box culvert 1 x 2.0 m x 2.0 m complete", unit: rm, rate: 115000}
+  "6.01": {desc: "Major bridge superstructure and substructure (deck area)", unit: sqm, rate: 95000}
+  "6.02": {desc: "Minor bridge complete (deck area)", unit: sqm, rate: 80000}
+  "6.03": {desc: "Vehicular underpass complete (deck area)", unit: sqm, rate: 90000}
+  "6.04": {desc: "Pedestrian underpass complete (deck area)", unit: sqm, rate: 70000}
+  "6.05": {desc: "Road over bridge complete (deck area)", unit: sqm, rate: 120000}
+  "7.01": {desc: "Lined trapezoidal side drain", unit: m, rate: 3200}
+  "7.02": {desc: "Stone pitching on slopes", unit: cum, rate: 2900}
+  "8.01": {desc: "Metal beam crash barrier (W-beam)", unit: m, rate: 3600}
+  "8.02": {desc: "Thermoplastic road marking", unit: sqm, rate: 1150}
+  "8.03": {desc: "Retro-reflective cautionary and informatory signs", unit: nos, rate: 9500}
