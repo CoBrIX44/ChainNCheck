@@ -143,3 +143,43 @@ def get_page_image(
     return Response(
         cached.read_bytes(), media_type="image/png", headers={"Cache-Control": "private, max-age=86400"}
     )
+
+
+@router.get("/documents/{document_id}/sheets/{sheet}")
+def get_sheet_window(
+    document_id: uuid.UUID,
+    sheet: str,
+    cell: str | None = None,
+    radius: int = 6,
+    db: Session = Depends(get_db),
+    user: User = Depends(current_user),
+) -> dict:
+    """Rows of a workbook sheet around `cell` (for showing BOQ evidence in context)."""
+    import openpyxl
+    from openpyxl.utils.cell import coordinate_from_string
+
+    doc = _document_for_user(document_id, db, user)
+    if doc.kind != "xlsx" or not doc.storage_path:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Not a workbook")
+    wb = openpyxl.load_workbook(doc.storage_path, data_only=True, read_only=True)
+    try:
+        if sheet not in wb.sheetnames:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Sheet not found")
+        ws = wb[sheet]
+        center = 1
+        if cell:
+            try:
+                center = coordinate_from_string(cell)[1]
+            except ValueError as exc:
+                raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Bad cell reference") from exc
+        radius = max(1, min(radius, 50))
+        lo = max(1, center - radius)
+        rows = []
+        for r in ws.iter_rows(min_row=lo, max_row=center + radius):
+            cells = [{"ref": c.coordinate, "value": c.value} for c in r if hasattr(c, "coordinate")]
+            if cells:
+                rows.append({"row": next(c.row for c in r if hasattr(c, "row")), "cells": cells})
+        header = [c.value for c in next(ws.iter_rows(min_row=1, max_row=1), [])]
+        return {"sheet": sheet, "cell": cell, "header": header, "rows": rows, "sheets": wb.sheetnames}
+    finally:
+        wb.close()

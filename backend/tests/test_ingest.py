@@ -123,3 +123,18 @@ def test_value_parsers():
         optional_num("-")
     with pytest.raises(ValueError):
         integer("2.5")
+
+
+def test_pdf_ligatures_are_expanded(tmp_path):
+    import pymupdf
+
+    from core.ingest.pdf import parse_pdf
+
+    doc = pymupdf.open()
+    page = doc.new_page()
+    page.insert_htmlbox(
+        pymupdf.Rect(50, 50, 400, 120), "<p style='font-family: serif'>The profile of the first office</p>"
+    )
+    doc.save(tmp_path / "lig.pdf")
+    text = parse_pdf(tmp_path / "lig.pdf").pages[0].text
+    assert "profile" in text and "first" in text and "ﬁ" not in text

@@ -48,16 +48,16 @@ Size: S ≤ 2 h · M ≤ 4 h · L ≤ 1 day. Owner tags: `BE` backend · `AI` ex
 - [x] T-213 `BE` S — Re-run checks on fact edit; reviewer decisions kept, stale findings retained
 
 ## Phase 3 — Reviewer UI
-- [ ] T-301 `FE` S — Design tokens + base components (DESIGN_SYSTEM.md)
-- [ ] T-302 `FE` S — Generated API client (openapi-typescript) + TanStack Query setup
-- [ ] T-303 `FE` M — Projects list + create project + upload with progress
-- [ ] T-304 `FE` S — Pipeline stepper (SSE)
-- [ ] T-305 `FE` L — Findings dashboard: filters, grouping, keyboard nav
-- [ ] T-306 `FE` L — Evidence viewer (PDF.js highlights, xlsx cell view, ComputedVsReported)
-- [ ] T-307 `FE` M — Reviewer actions + comment editor + undo
-- [ ] T-308 `FE` M — Fact review panel
-- [ ] T-309 `BE` M — Comment matrix export XLSX + PDF
-- [ ] T-310 `FE` S — Manual observation from page selection
+- [x] T-301 `FE` S — Design tokens + base components (buttons, severity badges with icon + label, status pills, fields, toast with undo) — hand-built on Tailwind v4, shadcn not needed
+- [x] T-302 `FE` S — Typed API client: `openapi-typescript` types + `openapi-fetch`, TanStack Query (`pnpm gen:api` regenerates)
+- [x] T-303 `FE` M — Projects list + create project + upload with progress
+- [x] T-304 `FE` S — Pipeline progress: SSE with polled-status fallback (shares one query cache)
+- [x] T-305 `FE` L — Findings dashboard: filters, grouping, keyboard nav
+- [x] T-306 `FE` L — Evidence viewer: server-rendered page images + bbox overlays (auto-scroll, zoom), workbook cell in sheet context, computed-vs-reported table
+- [x] T-307 `FE` M — Reviewer actions + comment editor + undo
+- [x] T-308 `FE` M — Fact review panel
+- [x] T-309 `BE` M — Comment matrix export XLSX + PDF (PyMuPDF Story; no WeasyPrint needed)
+- [x] T-310 `FE` S — Manual observation from page selection
 
 ## Phase 4 — Differentiators
 - [ ] T-401 `FE` L — Chainage strip visualization
@@ -70,6 +70,6 @@ Size: S ≤ 2 h · M ≤ 4 h · L ≤ 1 day. Owner tags: `BE` backend · `AI` ex
 - [ ] T-501 `BE` M — Perf: parallel per-document workers, 500 pp < 10 min
 - [ ] T-502 `FE` S — Error/empty states pass
 - [ ] T-503 `BE` S — Seed demo project script
-- [ ] T-504 `ALL` M — Playwright e2e for UF-1
+- [x] T-504 `ALL` M — Playwright e2e for UF-1 — *`frontend/e2e/uf1-review.spec.ts`, runs in CI*
 - [ ] T-505 `ALL` M — Pitch deck + demo script + backup recording
 - [ ] T-506 `DOM` S — Final sign-off of `verify: true` thresholds used in demo

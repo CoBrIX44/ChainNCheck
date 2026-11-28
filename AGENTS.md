@@ -25,7 +25,9 @@ uv run python ../eval/extract_eval.py [--variant clean_scanned]   # extraction a
 uv run python ../eval/run.py                 # seeded-defect eval → recall/precision + eval/reports/*.md
 uv run ruff check . ../eval && uv run ruff format --check . ../eval && uv run mypy
 cd frontend && pnpm i && pnpm dev            # web on :3000, proxies /api/* → :8000
-pnpm lint && pnpm build
+pnpm typecheck && pnpm lint && pnpm build
+pnpm gen:api                                 # regenerate API types after backend schema changes
+pnpm e2e                                     # Playwright UF-1 (starts its own API :8001 + web :3001)
 ```
 
 - The eval harness (`eval/`) must **never import `backend/core`** — it is the independent ground truth.

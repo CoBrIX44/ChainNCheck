@@ -50,12 +50,12 @@ Prompt caching is used for the long, fixed system prompts (schema + instructions
 | Layer | Choice |
 |---|---|
 | Framework | **Next.js 16** (App Router, React 19) + TypeScript; Tailwind v4 |
-| UI | Tailwind CSS + shadcn/ui (Radix) |
-| Data | TanStack Query; types generated from OpenAPI (`openapi-typescript`) |
-| PDF viewer | **react-pdf / PDF.js** with highlight overlay |
+| UI | Tailwind CSS v4 + small hand-built components (tokens from DESIGN_SYSTEM.md), lucide icons |
+| Data | TanStack Query; `openapi-fetch` client typed by `openapi-typescript` (`pnpm gen:api`) |
+| PDF viewer | Server-rendered page images (`/documents/{id}/pages/{n}/image`) with bbox overlays — same path for digital and scanned PDFs |
 | Tables | TanStack Table |
 | Charts / chainage strip | Custom SVG + visx |
-| Spreadsheet export | Server-side openpyxl; PDF via WeasyPrint |
+| Comment matrix export | Server-side openpyxl (XLSX) and PyMuPDF Story (PDF) |
 
 ## Tooling
 
@@ -63,7 +63,7 @@ Prompt caching is used for the long, fixed system prompts (schema + instructions
 |---|---|
 | Python deps | **uv** |
 | Lint/format | ruff, mypy (strict on `core/`), eslint, prettier |
-| Tests | pytest, pytest-asyncio, Hypothesis (rule math), Playwright (e2e), Vitest (web) |
+| Tests | pytest (unit, API, golden gates), Playwright (UF-1 e2e) |
 | Containers | Docker + docker compose |
 | CI | GitHub Actions: lint → unit → eval (golden DPR) → build |
 | Observability | structlog JSON logs; Langfuse (self-hosted) for LLM traces & cost |

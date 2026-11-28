@@ -13,7 +13,7 @@ uv run uvicorn app.main:app --reload     # http://localhost:8000/docs
 ```
 ```bash
 cd frontend
-pnpm install && pnpm dev                 # http://localhost:3000
+pnpm install && pnpm dev                 # http://localhost:3000 — sign up (first user = admin), create a project, upload, review
 ```
 
 ## Full stack

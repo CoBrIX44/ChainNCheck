@@ -11,6 +11,8 @@ from core.ingest.ocr import OcrEngine, default_engine, needs_ocr, tables_from_sp
 from core.ingest.types import BBox, DocumentData, PageData, Span, Table
 
 ProgressFn = Callable[[int, int], None]
+# Expand typographic ligatures ("ﬁ" -> "fi") so words in typeset DPRs match patterns and quotes.
+TEXT_FLAGS = pymupdf.TEXTFLAGS_TEXT & ~pymupdf.TEXT_PRESERVE_LIGATURES
 
 
 def _clean(cell: object) -> str:
@@ -64,7 +66,7 @@ def parse_pdf(
     with doc:
         total = len(doc)
         for i, page in enumerate(doc, 1):
-            text = page.get_text("text")
+            text = page.get_text("text", flags=TEXT_FLAGS)
             if allow_ocr and needs_ocr(page, text):
                 engine = ocr or default_engine()
                 res = engine(page)
@@ -76,7 +78,7 @@ def parse_pdf(
                     i, page.rect.width, page.rect.height, text, spans, tables, is_ocr=True, ocr_conf=conf
                 )
             else:
-                words = page.get_text("words")
+                words = page.get_text("words", flags=TEXT_FLAGS)
                 spans = [Span(w[4], (w[0], w[1], w[2], w[3])) for w in words]
                 pd = PageData(i, page.rect.width, page.rect.height, text, spans, _pdf_tables(page, i))
             doc_data.pages.append(pd)

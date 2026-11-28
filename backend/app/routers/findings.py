@@ -1,7 +1,7 @@
 import uuid
 from collections import Counter
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -27,11 +27,13 @@ from app.schemas import (
     ManualFindingIn,
     RuleOut,
 )
+from app.services.export import matrix_rows, to_pdf, to_xlsx
 from app.services.llm import get_llm
 from app.services.review import run_checks
 from core.engine.loader import load_rules
 
 router = APIRouter(tags=["findings"])
+XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 SEV_ORDER = {"critical": 0, "major": 1, "minor": 2, "info": 3}
 
 
@@ -251,3 +253,25 @@ def list_rules(user: User = Depends(current_user)) -> list[RuleOut]:
         )
         for r in load_rules()
     ]
+
+
+@router.get("/projects/{project_id}/export")
+def export_comment_matrix(
+    project: Project = Depends(project_for_member),
+    db: Session = Depends(get_db),
+    fmt: str = Query("xlsx", pattern="^(xlsx|pdf)$"),
+    include_open: bool = False,
+) -> Response:
+    """Comment matrix of accepted/edited (and manual) findings; `include_open` adds open findings."""
+    statuses = ("accepted", "edited", "open") if include_open else ("accepted", "edited")
+    rows = matrix_rows(db, project.id, statuses)
+    safe = "".join(ch if ch.isalnum() else "_" for ch in project.name)[:60] or "project"
+    if fmt == "pdf":
+        data, mime = to_pdf(project, rows), "application/pdf"
+    else:
+        data, mime = to_xlsx(project, rows), XLSX_MIME
+    return Response(
+        data,
+        media_type=mime,
+        headers={"Content-Disposition": f'attachment; filename="comment_matrix_{safe}.{fmt}"'},
+    )

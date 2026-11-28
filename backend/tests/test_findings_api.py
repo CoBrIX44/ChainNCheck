@@ -163,3 +163,48 @@ def test_manual_finding_and_permissions(client, project):
     assert client.patch(f"/findings/{any_id}", json={"status": "accepted"}).status_code in (403, 404)
     assert client.get(f"/projects/{project}/findings").status_code == 404
     assert len(client.get("/rules").json()) >= 40
+
+
+def test_comment_matrix_export_xlsx_and_pdf(client, project):
+    g = by_rule(client, project)["GEOM-04"][0]
+    client.patch(
+        f"/findings/{g['id']}", json={"status": "accepted", "final_comment": "Revise the profile at V-01."}
+    )
+    r = client.get(f"/projects/{project}/export", params={"fmt": "xlsx"})
+    assert r.status_code == 200 and "attachment" in r.headers["content-disposition"]
+    ws = openpyxl.load_workbook(io.BytesIO(r.content)).active
+    rows = [[c.value for c in row] for row in ws.iter_rows(min_row=4)]
+    assert rows[0][:5] == ["Sl. No.", "Volume", "Page / Cell", "Chainage", "Observation"]
+    assert rows[1][1] == "report.pdf" and rows[1][3] == "km 0+000 to km 2+000"
+    assert rows[1][4] == "Revise the profile at V-01." and "[GEOM-04]" in rows[1][5]
+    assert len(rows) == 2  # open findings excluded by default
+    assert (
+        len(
+            list(
+                openpyxl.load_workbook(
+                    io.BytesIO(
+                        client.get(
+                            f"/projects/{project}/export", params={"fmt": "xlsx", "include_open": True}
+                        ).content
+                    )
+                ).active.iter_rows()
+            )
+        )
+        > 6
+    )
+    pdf = client.get(f"/projects/{project}/export", params={"fmt": "pdf"})
+    assert pdf.headers["content-type"] == "application/pdf"
+    text = pymupdf.open(stream=pdf.content, filetype="pdf")[0].get_text(
+        flags=pymupdf.TEXTFLAGS_TEXT & ~pymupdf.TEXT_PRESERVE_LIGATURES
+    )
+    assert "Comment matrix" in text and "Revise the profile at V-01." in text
+    assert client.get(f"/projects/{project}/export", params={"fmt": "docx"}).status_code == 422
+
+
+def test_sheet_window_around_cell(client, project):
+    docs = {d["filename"]: d for d in client.get(f"/projects/{project}/documents").json()}
+    w = client.get(f"/documents/{docs['boq.xlsx']['id']}/sheets/Bill 1", params={"cell": "F2"}).json()
+    assert w["sheet"] == "Bill 1" and w["header"][0] == "Item No."
+    assert any(c["ref"] == "F2" and c["value"] == 300000 for r in w["rows"] for c in r["cells"])
+    assert client.get(f"/documents/{docs['boq.xlsx']['id']}/sheets/Nope").status_code == 404
+    assert client.get(f"/documents/{docs['report.pdf']['id']}/sheets/Bill 1").status_code == 404

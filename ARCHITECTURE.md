@@ -130,7 +130,12 @@ GET    /projects/{id}/findings        filters: severity, category, chainage, sta
 PATCH  /findings/{id}                 accept/reject/edit
 POST   /projects/{id}/findings        manual finding
 GET    /projects/{id}/export?fmt=xlsx comment matrix
-GET    /documents/{id}/pages/{n}      page image + word boxes
+GET    /documents/{id}/pages/{n}      page text, word boxes, tables, section
+GET    /documents/{id}/pages/{n}/image  rendered page (PNG, cached)
+GET    /documents/{id}/sheets/{name}  workbook rows around a cell
+GET    /projects/{id}/findings/summary  counts by severity / category / status
+POST   /projects/{id}/checks          re-run checks
+GET    /projects/{id}/events          SSE pipeline progress
 POST   /projects/{id}/ask             grounded Q&A (P1)
 GET/PUT /rules/{id}                   rule admin (P1)
 POST   /rules/{id}/dry-run            (P1)

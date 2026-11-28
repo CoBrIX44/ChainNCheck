@@ -25,7 +25,7 @@ Assumes a **7-day** hackathon build (compress proportionally if shorter; cut lin
 ## Phase 3 — Reviewer UI (Day 4 – Day 6, parallel with Phase 2)
 - Upload + pipeline status, findings dashboard, evidence viewer, actions, comment matrix export.
 - Fact review panel.
-- **M3:** full UF-1 flow works end-to-end in the browser.
+- **M3:** full UF-1 flow works end-to-end in the browser. ✅ *Verified manually in the browser and by the Playwright UF-1 test (CI).*
 
 ## Phase 4 — AI depth & differentiation (Day 5 – Day 6)
 - NARR checks (LLM with citations), chainage strip, completeness scorecard, cost benchmark.
