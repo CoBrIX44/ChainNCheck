@@ -18,6 +18,9 @@ class Settings(BaseSettings):
     jwt_ttl_minutes: int = 60 * 12
     cookie_secure: bool = False
     cors_origins: list[str] = ["http://localhost:3000"]
+    pipeline_mode: str = "inline"  # inline (FastAPI background thread) | celery
+    max_upload_mb: int = 500
+    llm_cache_dir: str = "./data/llm_cache"
 
     llm_provider: str = "anthropic"
     anthropic_api_key: str = ""

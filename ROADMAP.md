@@ -14,7 +14,7 @@ Assumes a **7-day** hackathon build (compress proportionally if shorter; cut lin
 - Extractors: project metadata, chainage segments, structures list, BOQ (xlsx + PDF tables),
   traffic & pavement design, cost abstract, clearances.
 - Fact verifier + Project Model builder + chainage index.
-- **M1:** golden DPR → ≥ 90 % of key facts extracted with provenance.
+- **M1:** golden DPR → ≥ 90 % of key facts extracted with provenance. ✅ *Achieved: 100 % digital, 99.8 % scanned (664 values).*
 
 ## Phase 2 — Check engine (Day 3 – Day 5)
 - Rule loader/runner, findings composer, dedupe.

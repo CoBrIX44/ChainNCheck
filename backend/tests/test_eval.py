@@ -5,7 +5,6 @@ import json
 import openpyxl
 import pymupdf
 import pytest
-from eval.golden.build import build_variant, load_defects
 from eval.golden.truth import build_truth, design_msa
 from eval.score import score
 
@@ -114,52 +113,36 @@ def test_truth_is_internally_consistent():
     assert sum(s["cbr"] for s in t["soil_samples"]) / len(t["soil_samples"]) == pytest.approx(8.0)
 
 
-@pytest.fixture(scope="module")
-def built(tmp_path_factory):
-    import eval.golden.build as b
-
-    out = tmp_path_factory.mktemp("golden")
-    orig = b.OUT
-    b.OUT = out
-    try:
-        truth, defects = build_truth(), load_defects()
-        build_variant("clean", truth, [])
-        build_variant("defected", truth, defects)
-    finally:
-        b.OUT = orig
-    return out
-
-
-def test_every_defect_has_a_location(built):
-    expected = json.loads((built / "defected" / "expected.json").read_text())
+def test_every_defect_has_a_location(golden):
+    expected = json.loads((golden / "defected" / "expected.json").read_text())
     assert len(expected) == 20
     for d in expected:
         assert d["locations"], d["id"]
 
 
-def test_planted_values_present_only_in_defected(built):
-    expected = {d["id"]: d for d in json.loads((built / "defected" / "expected.json").read_text())}
+def test_planted_values_present_only_in_defected(golden):
+    expected = {d["id"]: d for d in json.loads((golden / "defected" / "expected.json").read_text())}
     probes = {"D01": "49.6", "D10": "NH-1187", "D16": "IRC:37-2012", "D20": "TBD", "D02": "48+900"}
     for did, needle in probes.items():
         loc = expected[did]["locations"][0]
-        defected = pymupdf.open(built / "defected" / loc["doc"])[loc["page"] - 1].get_text()
-        clean = pymupdf.open(built / "clean" / loc["doc"])[loc["page"] - 1].get_text()
+        defected = pymupdf.open(golden / "defected" / loc["doc"])[loc["page"] - 1].get_text()
+        clean = pymupdf.open(golden / "clean" / loc["doc"])[loc["page"] - 1].get_text()
         assert needle in defected and needle not in clean, did
 
 
-def test_boq_amount_defect(built):
-    ws = openpyxl.load_workbook(built / "defected" / "boq.xlsx")["Bill 4"]
+def test_boq_amount_defect(golden):
+    ws = openpyxl.load_workbook(golden / "defected" / "boq.xlsx")["Bill 4"]
     row = next(r for r in ws.iter_rows(values_only=True) if r[0] == "4.03")
     assert row[5] - row[3] * row[4] == pytest.approx(12_500_000)
 
 
-def test_clean_variant_has_no_defects(built):
-    assert json.loads((built / "clean" / "expected.json").read_text()) == []
+def test_clean_variant_has_no_defects(golden):
+    assert json.loads((golden / "clean" / "expected.json").read_text()) == []
 
 
-def test_oracle_findings_score_perfectly(built):
+def test_oracle_findings_score_perfectly(golden):
     """Sanity check of the whole harness: findings derived from expected.json must score 100 %."""
-    expected = json.loads((built / "defected" / "expected.json").read_text())
+    expected = json.loads((golden / "defected" / "expected.json").read_text())
     oracle = [
         {
             "rule_id": d["expect"][0],

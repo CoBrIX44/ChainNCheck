@@ -72,24 +72,22 @@ def build_variant(name: str, truth: dict, defects: list[dict]) -> dict:
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--scanned", action="store_true", help="also build an image-only copy of 'defected'")
+    ap.add_argument(
+        "--scanned", action="store_true", help="also build image-only (OCR) copies of both variants"
+    )
     args = ap.parse_args(argv)
 
     truth, defects = build_truth(), load_defects()
     summaries = [build_variant("clean", truth, []), build_variant("defected", truth, defects)]
     if args.scanned:
-        src, dst = OUT / "defected", OUT / "defected_scanned"
-        shutil.copytree(src, dst, dirs_exist_ok=True)
-        for pdf in dst.glob("*.pdf"):
-            rasterize(src / pdf.name, pdf)
-        summaries.append(
-            {
-                "variant": "defected_scanned",
-                "pages": summaries[1]["pages"],
-                "total_pages": summaries[1]["total_pages"],
-                "defects": len(defects),
-            }
-        )
+        for base in list(summaries):
+            src, dst = OUT / base["variant"], OUT / f"{base['variant']}_scanned"
+            if dst.exists():
+                shutil.rmtree(dst)
+            shutil.copytree(src, dst)
+            for pdf in dst.glob("*.pdf"):
+                rasterize(src / pdf.name, pdf)
+            summaries.append({**base, "variant": f"{base['variant']}_scanned"})
     for s in summaries:
         print(
             f"{s['variant']:<18} {s['total_pages']:>4} pages  {s['defects']:>2} planted defects  {s['pages']}"

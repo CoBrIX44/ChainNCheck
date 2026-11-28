@@ -131,11 +131,12 @@ class PdfDoc:
             x = MARGIN
             for txt, w in zip(cells, ws, strict=True):
                 self.page.draw_rect(pymupdf.Rect(x, self.y, x + w, self.y + rh), color=(0.6,) * 3, width=0.4)
-                t = txt
-                while t and pymupdf.get_text_length(t, fontsize=size) > w - 6:
-                    t = t[:-1]
+                # shrink-to-fit (never truncate: the PDF must contain the full truth value)
+                fs = size
+                while fs > 5 and pymupdf.get_text_length(txt, fontsize=fs) > w - 6:
+                    fs -= 0.25
                 self.page.insert_text(
-                    (x + 3, self.y + rh - size * 0.6), t, fontsize=size, fontname="hebo" if bold else "helv"
+                    (x + 3, self.y + rh - size * 0.6), txt, fontsize=fs, fontname="hebo" if bold else "helv"
                 )
                 x += w
             self.y += rh

@@ -21,6 +21,10 @@ dependencies = [
     "pyyaml>=6.0",
     "pymupdf>=1.24",
     "openpyxl>=3.1",
+    "anthropic>=2.14.0",
+    "rapidocr>=3.10.0",
+    "onnxruntime>=1.32.0",
+    "sse-starlette>=3.7.1",
 ]
 
 [dependency-groups]
@@ -30,6 +34,7 @@ dev = [
     "ruff>=0.6",
     "mypy>=1.11",
     "types-pyyaml",
+    "types-openpyxl>=3.1.5.20261122",
 ]
 
 [tool.pytest.ini_options]
@@ -55,3 +60,9 @@ ignore = ["B008"]  # FastAPI Depends() in defaults is idiomatic
 python_version = "3.12"
 packages = ["core"]
 strict = true
+
+[[tool.mypy.overrides]]
+# PyMuPDF and RapidOCR ship without type information; treat them as Any
+module = ["pymupdf", "pymupdf.*", "rapidocr", "rapidocr.*"]
+ignore_missing_imports = true
+follow_imports = "skip"

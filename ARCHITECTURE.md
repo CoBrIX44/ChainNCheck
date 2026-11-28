@@ -47,8 +47,8 @@ flowchart LR
 | Stage | Detail |
 |---|---|
 | 1 Ingest | SHA-256 per file; PDF split into pages; XLSX sheets registered |
-| 2 Parse | PyMuPDF text with coordinates; Docling for layout blocks & tables; text-density test decides if OCR is needed |
-| 3 OCR | PaddleOCR on rendered page image; words with bboxes merged into same page model |
+| 2 Parse | PyMuPDF text with word coordinates and `find_tables` for ruled tables; text-density test decides if OCR is needed (Docling optional, not used yet) |
+| 3 OCR | RapidOCR (PaddleOCR models, ONNX, CPU) on the page image at 150 dpi; tables rebuilt from text lines using whitespace rivers + detected ruling lines; OCR look-alike repair for acronyms and ID columns |
 | 4 Classify | (a) Detect ToC & chapter headings → section ranges; (b) Haiku classifies remaining pages into a fixed taxonomy |
 | 5 Chunk & embed | Section-aware chunks (~800 tokens) with page refs → pgvector (for Q&A + narrative checks) |
 | 6 Extract | Per section, run the relevant **extractor**: deterministic table parsers (BOQ, structure lists, traffic tables) first, LLM extraction with JSON schema for prose/irregular tables. Output = `Fact{key, value, unit, page, bbox, source_text, confidence, extractor}` |
@@ -106,7 +106,7 @@ Check types:
 | Rule | Why |
 |---|---|
 | JSON-schema tool output only; Pydantic validation; retry ≤ 2 | No free-text parsing |
-| Temperature 0; responses cached by (input hash, prompt version, model) | Determinism, cost |
+| Responses cached by (input hash, prompt version, model); the cache is the determinism guarantee (current SDK exposes no temperature) | Determinism, cost |
 | Every extracted value must cite page + quote; verified in stage 7 | Hallucination guard |
 | LLM never decides numeric compliance | Explainability, testability |
 | Send only the needed pages/chunks, never whole volumes | Cost, context quality |

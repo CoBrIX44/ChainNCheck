@@ -21,6 +21,7 @@ uv run uvicorn app.main:app --reload         # API on :8000
 uv run celery -A workers.celery_app worker -l info   # needs Redis
 uv run pytest                                # unit + integration + eval-harness tests
 uv run python ../eval/golden/build.py        # generate golden DPRs (add --scanned for OCR variant)
+uv run python ../eval/extract_eval.py [--variant clean_scanned]   # extraction accuracy vs truth (M1)
 uv run python ../eval/run.py                 # seeded-defect eval → recall/precision + eval/reports/*.md
 uv run ruff check . ../eval && uv run ruff format --check . ../eval && uv run mypy
 cd frontend && pnpm i && pnpm dev            # web on :3000, proxies /api/* → :8000
@@ -29,7 +30,9 @@ pnpm lint && pnpm build
 
 - The eval harness (`eval/`) must **never import `backend/core`** — it is the independent ground truth.
 - New schema change: edit `app/models.py` → `uv run alembic revision --autogenerate -m "..."` → review the file.
-- The pipeline is wired to eval through `core.pipeline.review_package(path) -> list[dict]` (finding format in `eval/score.py`).
+- Pipeline entry points: `core.pipeline.extract_package(path)` (Phase 1, facts + model) and `core.pipeline.review_package(path) -> list[dict]` (Phase 2, findings; format in `eval/score.py`).
+- Fact key conventions are documented in `core/extract/facts.py`; `eval/extract_eval.py` is the contract test for them.
+- Set `PIPELINE_MODE=celery` to run processing on the worker; default `inline` runs it in the API process.
 - `frontend/` is **Next.js 16** — read `frontend/AGENTS.md` and `node_modules/next/dist/docs/` before writing frontend code.
 
 ### Non-negotiable rules

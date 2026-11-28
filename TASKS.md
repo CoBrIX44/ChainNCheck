@@ -14,23 +14,23 @@ Size: S ≤ 2 h · M ≤ 4 h · L ≤ 1 day. Owner tags: `BE` backend · `AI` ex
 - [x] T-008 `BE` M — Eval harness `eval/run.py`: match findings to planted defects → recall/precision report
 
 ## Phase 1 — Ingestion & extraction
-- [ ] T-101 `BE` M — Upload API (chunked), file hashing, storage, document records
-- [ ] T-102 `BE` M — PDF parse with PyMuPDF: page text + word bboxes; page images
-- [ ] T-103 `AI` M — OCR fallback (PaddleOCR) with text-density detector
-- [ ] T-104 `AI` M — Docling layout + table extraction to normalized table JSON
-- [ ] T-105 `AI` M — Section classifier (ToC heuristics + haiku fallback) + taxonomy enum
-- [ ] T-106 `AI` M — LLM adapter: provider switch, JSON-schema tools, cache, retries, tracing
-- [ ] T-107 `AI` M — Extractor: project metadata (name, NH no., length, chainages, lane config, terrain, design speed)
-- [ ] T-108 `AI` L — Extractor: structures list (table parser + LLM header mapping)
-- [ ] T-109 `BE` M — Extractor: BOQ from xlsx (bills, items, qty, rate, amount)
-- [ ] T-110 `AI` M — Extractor: BOQ/abstract tables from PDF
-- [ ] T-111 `AI` M — Extractor: traffic (AADT, PCU, growth, VDF, LDF) & pavement design (msa, CBR, layers, code ref)
-- [ ] T-112 `AI` M — Extractor: segments/TCS, curves, gradients (from design chapter tables)
-- [ ] T-113 `AI` S — Extractor: clearances & LA status
-- [ ] T-114 `BE` M — Fact verifier (quote-on-page, units via pint, ranges)
-- [ ] T-115 `BE` M — Project Model builder: canonical values, typed tables, chainage interval index
-- [ ] T-116 `BE` S — Chunk + embed (bge-m3) into pgvector
-- [ ] T-117 `BE` S — SSE pipeline progress events
+- [x] T-101 `BE` M — Upload API, file hashing (sha256 dedupe per project), storage, document records — *resumable chunked upload deferred*
+- [x] T-102 `BE` M — PDF parse with PyMuPDF: page text + word bboxes; page images
+- [x] T-103 `AI` M — OCR fallback (RapidOCR = PaddleOCR models on ONNX, offline) with text-density detector
+- [x] T-104 `AI` M — Table extraction: PyMuPDF `find_tables` (digital) + OCR table rebuild (whitespace rivers + ruling lines) — *Docling deferred, not needed on current data*
+- [x] T-105 `AI` M — Section classifier (ToC heuristics + haiku fallback) + taxonomy enum
+- [x] T-106 `AI` M — LLM adapter: provider switch, forced-tool JSON schema, disk cache, retries — *not yet exercised against the live API (no key)*
+- [x] T-107 `AI` M — Extractor: project metadata (name, NH no., length, chainages, lane config, terrain, design speed)
+- [x] T-108 `AI` L — Extractor: structures list (table parser + LLM header mapping)
+- [x] T-109 `BE` M — Extractor: BOQ from xlsx (bills, items, qty, rate, amount)
+- [x] T-110 `AI` M — Extractor: BOQ/abstract tables from PDF
+- [x] T-111 `AI` M — Extractor: traffic (AADT, PCU, growth, VDF, LDF) & pavement design (msa, CBR, layers, code ref)
+- [x] T-112 `AI` M — Extractor: segments/TCS, curves, gradients (from design chapter tables)
+- [x] T-113 `AI` S — Extractor: clearances & LA status
+- [x] T-114 `BE` M — Fact verifier (quote-on-page, value-in-quote, plausibility ranges) — *unit conversion not needed yet; add pint when a check needs it*
+- [x] T-115 `BE` M — Project Model builder: canonical values, typed tables, chainage interval index
+- [~] T-116 `BE` S — Chunk + embed (bge-m3) into pgvector — *chunks stored; embeddings pending (bge-m3 is ~2 GB, add with Q&A in Phase 4)*
+- [x] T-117 `BE` S — SSE pipeline progress events
 
 ## Phase 2 — Check engine
 - [ ] T-201 `BE` M — Rule YAML schema + loader + registry + runner + `unable_to_evaluate`

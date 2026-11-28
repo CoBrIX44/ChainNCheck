@@ -67,6 +67,7 @@ class Project(IdMixin, Base):
     stage: Mapped[str] = mapped_column(String(30), default="dpr")  # feasibility|dpr|revision
     contract_mode: Mapped[str | None] = mapped_column(String(20))  # EPC|HAM|BOT
     status: Mapped[str] = mapped_column(String(30), default="draft")
+    progress: Mapped[dict | None] = mapped_column(JSONType)
     created_by: Mapped[uuid.UUID | None] = _fk("users.id", nullable=True, ondelete="SET NULL")
 
     members: Mapped[list["ProjectMember"]] = relationship(
@@ -99,6 +100,7 @@ class Document(IdMixin, Base):
     status: Mapped[str] = mapped_column(String(30), default="uploaded")
     error: Mapped[str | None] = mapped_column(Text)
     revision: Mapped[int] = mapped_column(Integer, default=0)
+    storage_path: Mapped[str | None] = mapped_column(String(1000))
 
 
 class Page(IdMixin, Base):
@@ -113,6 +115,9 @@ class Page(IdMixin, Base):
     is_ocr: Mapped[bool] = mapped_column(Boolean, default=False)
     ocr_confidence: Mapped[float | None] = mapped_column(Float)
     image_path: Mapped[str | None] = mapped_column(String(1000))
+    width: Mapped[float | None] = mapped_column(Float)
+    height: Mapped[float | None] = mapped_column(Float)
+    tables: Mapped[list[dict] | None] = mapped_column(JSONType)
 
 
 class Sheet(IdMixin, Base):
@@ -140,6 +145,10 @@ class Fact(IdMixin, Base):
     key: Mapped[str] = mapped_column(String(200))  # e.g. project.length_km
     entity_type: Mapped[str | None] = mapped_column(String(50))
     entity_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    entity_key: Mapped[str | None] = mapped_column(String(100), index=True)  # e.g. "MNB-5"
+    section: Mapped[str | None] = mapped_column(String(50))
+    label: Mapped[str | None] = mapped_column(String(500))
+    flags: Mapped[list[str]] = mapped_column(JSONType, default=list)
     value_num: Mapped[Decimal | None] = mapped_column(Numeric(20, 6))
     value_text: Mapped[str | None] = mapped_column(Text)
     unit: Mapped[str | None] = mapped_column(String(30))

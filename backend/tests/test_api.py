@@ -34,6 +34,7 @@ def test_login_me_logout(client: TestClient):
 
 def test_tampered_token_rejected(client: TestClient):
     register(client, "a@x.in")
+    client.cookies.clear()
     client.cookies.set("cnc_session", "not.a.jwt")
     assert client.get("/auth/me").status_code == 401
 

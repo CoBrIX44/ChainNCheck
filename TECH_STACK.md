@@ -20,8 +20,8 @@ to on-prem deployment.
 | Need | Choice | Fallback |
 |---|---|---|
 | PDF text + layout | **PyMuPDF** (fitz) | pdfplumber |
-| Layout / structure / tables | **Docling** | Camelot / pdfplumber tables |
-| OCR (scanned pages) | **PaddleOCR** (good on tables) | Tesseract 5 |
+| Tables (digital) | **PyMuPDF `find_tables`** | Docling (heavier; add if real DPR layouts need it) |
+| OCR (scanned pages) | **RapidOCR** — PaddleOCR models on ONNX Runtime, pip-only, offline | Tesseract 5 |
 | Excel BOQ | openpyxl + pandas | |
 | Page images for viewer & vision | PyMuPDF render @150 dpi | |
 
@@ -30,7 +30,7 @@ to on-prem deployment.
 | Use | Model (via provider adapter) | Notes |
 |---|---|---|
 | Page/section classification | `claude-haiku-5-5` | cheap, fast; ToC heuristics first |
-| Structured fact extraction | `claude-sonnet-5-5` with JSON-schema tool output | temperature 0, cached by (page hash, schema version) |
+| Structured fact extraction | `claude-sonnet-5-5` with JSON-schema tool output | fallback only (deterministic extractors first); cached by (input, prompt version, model) |
 | Narrative/complex reasoning checks, Q&A | `claude-opus-5-5` (fallback sonnet) | only on retrieved chunks, never whole DPR |
 | Drawing reading (P2) | Claude vision on rendered pages | |
 | Embeddings | `bge-m3` (local, multilingual) via sentence-transformers | keeps embeddings on-prem |
@@ -43,7 +43,7 @@ Prompt caching is used for the long, fixed system prompts (schema + instructions
 - Rules defined in **YAML** (`rules/*.yaml`) + Python check functions registered by ID.
 - Formula evaluation with a safe expression evaluator (`simpleeval`) for simple threshold rules;
   complex checks as Python functions.
-- Units via **pint** (km/m, %, cum/sqm) to avoid unit bugs.
+- Units: keys carry their unit (`_km`, `_m`, `_cr`, `_rs`); add **pint** when a check needs conversion.
 
 ## Frontend
 
