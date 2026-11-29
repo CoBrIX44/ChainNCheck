@@ -1,3 +1,4 @@
+import os
 import uuid
 
 import jwt
@@ -5,6 +6,7 @@ from fastapi import Cookie, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.db import get_db
 from app.models import Project, ProjectMember, User
 from app.security import COOKIE_NAME, decode_token
@@ -23,6 +25,11 @@ def current_user(
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid session") from exc
     user = db.get(User, user_id)
     if user is None:
+        if os.environ.get("VERCEL") and get_settings().database_url.startswith("sqlite"):
+            raise HTTPException(
+                status.HTTP_401_UNAUTHORIZED,
+                "User not found (ephemeral SQLite reset across serverless instances — set DATABASE_URL in Vercel)",
+            )
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "User not found")
     return user
 

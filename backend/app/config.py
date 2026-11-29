@@ -25,8 +25,11 @@ def normalize_database_url(url: str) -> str:
 
 
 def _default_database_url() -> str:
-    for key in ("POSTGRES_URL", "POSTGRES_URL_NON_POOLING"):
+    for key in ("POSTGRES_URL", "POSTGRES_URL_NON_POOLING", "POSTGRES_PRISMA_URL", "DIRECT_URL"):
         if val := os.environ.get(key):
+            return normalize_database_url(val)
+    for key, val in sorted(os.environ.items()):
+        if key.endswith("_POSTGRES_URL") and val:
             return normalize_database_url(val)
     return "sqlite:////tmp/chainncheck.db" if os.environ.get("VERCEL") else "sqlite:///./chainncheck.db"
 
