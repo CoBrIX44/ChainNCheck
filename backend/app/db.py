@@ -46,6 +46,8 @@ def ensure_schema() -> None:
 
             ini = Path(__file__).resolve().parents[1] / "alembic.ini"
             cfg = Config(str(ini))
+            cfg.set_main_option("script_location", str(ini.parent / "migrations"))
+            cfg.set_main_option("prepend_sys_path", str(ini.parent))
             if engine.dialect.name == "postgresql":
                 with engine.connect() as conn:
                     conn.execute(text("SELECT pg_advisory_lock(8421903)"))

@@ -8,7 +8,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 def normalize_database_url(url: str) -> str:
     """Ensure Postgres URLs use the psycopg3 driver and strip pooler-only query params."""
-    url = url.strip()
+    url = url.strip().strip('"').strip("'")
     if url.startswith("postgres://"):
         url = "postgresql+psycopg://" + url.removeprefix("postgres://")
     elif url.startswith("postgresql://"):
