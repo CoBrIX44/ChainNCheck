@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-11-29T05:32:23.945Z",
+        "reason": "Claude: the brag video must reuse the project's own design system; frontend/src/app/layout.tsx loads Inter via next/font"
+      }
+    ]
+  }
+}

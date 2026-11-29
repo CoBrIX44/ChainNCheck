@@ -35,3 +35,6 @@ playwright-report/
 # Demo recording output
 frontend/demo-video/
 frontend/test-results-demo/
+
+# Brag video output (large: rendered frames)
+brag-output/
