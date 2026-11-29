@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100" viewBox="0 0 1600 1100" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="ChainNCheck architecture: users use the Next.js web app, which calls the FastAPI API; the API runs the core pipeline inline or on a Celery worker; the pipeline ingests, classifies, extracts, verifies, builds the project model, runs 46 YAML rules and stores findings with evidence in the database.">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#5b6473"/>
+    </marker>
+    <style>
+      .t  { font-size: 19px; font-weight: 700; fill: #14181f; }
+      .h  { font-size: 16px; font-weight: 700; fill: #14181f; }
+      .b  { font-size: 14px; fill: #3d4552; }
+      .s  { font-size: 13px; fill: #5b6473; }
+      .m  { font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; fill: #5b6473; }
+      .ln { stroke: #5b6473; stroke-width: 1.8; fill: none; }
+      .dl { stroke: #5b6473; stroke-width: 1.6; fill: none; stroke-dasharray: 5 5; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="1100" fill="#f7f8fa"/>
+
+  <!-- title -->
+  <g transform="translate(40 34)">
+    <path d="M9 5h8.5a1 1 0 010 7h-11a1 1 0 000 7H15" transform="scale(1.4)" fill="none" stroke="#1f4e8c" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="25.2" cy="26.6" r="4.2" fill="none" stroke="#1f4e8c" stroke-width="2.8"/>
+    <circle cx="8.4" cy="7" r="4.2" fill="none" stroke="#1f4e8c" stroke-width="2.8"/>
+    <text x="46" y="26" font-size="28" font-weight="750" fill="#14181f">ChainNCheck architecture</text>
+    <text x="400" y="26" class="b">AI reads the DPR · rules judge compliance · the reviewer decides</text>
+  </g>
+
+  <!-- row 1: users, web, api -->
+  <rect x="40" y="96" width="210" height="150" rx="12" fill="#fff4ec" stroke="#c4590a" stroke-width="2"/>
+  <text x="60" y="128" class="h">Users</text>
+  <text x="60" y="156" class="b">Reviewer · Approver</text>
+  <text x="60" y="178" class="b">Consultant · Admin</text>
+  <text x="60" y="208" class="s">accept / reject / edit</text>
+  <text x="60" y="228" class="s">every finding</text>
+
+  <rect x="300" y="96" width="420" height="150" rx="12" fill="#ffffff" stroke="#e3e6eb" stroke-width="2"/>
+  <text x="320" y="128" class="h">Web app · Next.js 16, React 19</text>
+  <text x="320" y="156" class="b">Overview · Findings · Facts · Ask the DPR</text>
+  <text x="320" y="178" class="b">Rules admin · Comment matrix (XLSX / PDF)</text>
+  <text x="320" y="208" class="s">Evidence viewer: page image + highlight,</text>
+  <text x="320" y="228" class="s">workbook cell · typed client from OpenAPI</text>
+
+  <rect x="770" y="96" width="790" height="150" rx="12" fill="#ffffff" stroke="#1f4e8c" stroke-width="2"/>
+  <text x="790" y="128" class="h">API · FastAPI</text>
+  <text x="904" y="128" class="m">app/</text>
+  <g class="m">
+    <rect x="790" y="142" width="62" height="26" rx="6" fill="#eef3fa"/><text x="800" y="160">auth</text>
+    <rect x="860" y="142" width="92" height="26" rx="6" fill="#eef3fa"/><text x="870" y="160">projects</text>
+    <rect x="960" y="142" width="104" height="26" rx="6" fill="#eef3fa"/><text x="970" y="160">documents</text>
+    <rect x="1072" y="142" width="148" height="26" rx="6" fill="#eef3fa"/><text x="1082" y="160">processing·SSE</text>
+    <rect x="1228" y="142" width="96" height="26" rx="6" fill="#eef3fa"/><text x="1238" y="160">findings</text>
+    <rect x="1332" y="142" width="62" height="26" rx="6" fill="#eef3fa"/><text x="1342" y="160">facts</text>
+    <rect x="1402" y="142" width="96" height="26" rx="6" fill="#eef3fa"/><text x="1412" y="160">insights</text>
+    <rect x="1502" y="142" width="52" height="26" rx="6" fill="#eef3fa"/><text x="1507" y="160">rules</text>
+  </g>
+  <text x="790" y="200" class="b">Services: upload &amp; storage · review decisions + audit · rule overrides (versioned)</text>
+  <text x="790" y="222" class="b">Export comment matrix · Overview (chainage strip, completeness) · Ask the DPR</text>
+
+  <line x1="250" y1="171" x2="296" y2="171" class="ln" marker-end="url(#a)"/>
+  <line x1="720" y1="171" x2="766" y2="171" class="ln" marker-end="url(#a)"/>
+  <text x="726" y="160" class="s" text-anchor="start">/api</text>
+
+  <!-- row 2: job runner -->
+  <rect x="770" y="282" width="790" height="58" rx="10" fill="#ffffff" stroke="#e3e6eb" stroke-width="2"/>
+  <text x="790" y="308" class="h">Job runner</text>
+  <text x="900" y="308" class="b">PIPELINE_MODE=inline: in the API process · =celery: Redis queue → Celery worker</text>
+  <text x="900" y="328" class="s">OCR fans out to a process pool per document (PARSE_WORKERS)</text>
+  <line x1="1165" y1="246" x2="1165" y2="278" class="ln" marker-end="url(#a)"/>
+
+  <!-- row 3: core pipeline -->
+  <rect x="40" y="376" width="1520" height="236" rx="14" fill="#ffffff" stroke="#e3e6eb" stroke-width="2"/>
+  <text x="60" y="408" class="h">Review pipeline</text>
+  <text x="200" y="408" class="m">core/  ·  pure Python, no FastAPI or Celery  ·  core.pipeline.extract_package / review_package</text>
+  <line x1="1165" y1="340" x2="1165" y2="372" class="ln" marker-end="url(#a)"/>
+
+  <g>
+    <!-- stage boxes: x, accent -->
+    <rect x="60"   y="430" width="196" height="160" rx="10" fill="#f7f8fa" stroke="#1f4e8c" stroke-width="1.6"/>
+    <rect x="276"  y="430" width="196" height="160" rx="10" fill="#eefaf7" stroke="#0f7b6c" stroke-width="1.6"/>
+    <rect x="492"  y="430" width="196" height="160" rx="10" fill="#eefaf7" stroke="#0f7b6c" stroke-width="1.6"/>
+    <rect x="708"  y="430" width="196" height="160" rx="10" fill="#f7f8fa" stroke="#1f4e8c" stroke-width="1.6"/>
+    <rect x="924"  y="430" width="196" height="160" rx="10" fill="#f7f8fa" stroke="#1f4e8c" stroke-width="1.6"/>
+    <rect x="1140" y="430" width="196" height="160" rx="10" fill="#f7f8fa" stroke="#1f4e8c" stroke-width="1.6"/>
+    <rect x="1356" y="430" width="186" height="160" rx="10" fill="#f7f8fa" stroke="#1f4e8c" stroke-width="1.6"/>
+
+    <text x="76" y="460" class="m">1</text><text x="96" y="460" class="h">Ingest</text>
+    <text x="76" y="488" class="b">PyMuPDF text and</text><text x="76" y="508" class="b">ruled tables</text>
+    <text x="76" y="534" class="b">RapidOCR for scans,</text><text x="76" y="554" class="b">pages in parallel</text>
+    <text x="76" y="578" class="s">XLSX sheets · cells</text>
+
+    <text x="292" y="460" class="m">2</text><text x="312" y="460" class="h">Classify</text>
+    <text x="292" y="488" class="b">ToC and chapter</text><text x="292" y="508" class="b">headings → sections</text>
+    <text x="292" y="534" class="b">LLM for the rest</text><text x="292" y="554" class="b">(optional)</text>
+    <text x="292" y="578" class="s">fixed taxonomy</text>
+
+    <text x="508" y="460" class="m">3</text><text x="528" y="460" class="h">Extract facts</text>
+    <text x="508" y="488" class="b">Table specs, prose,</text><text x="508" y="508" class="b">drawings, BOQ</text>
+    <text x="508" y="534" class="b">LLM for irregular</text><text x="508" y="554" class="b">text (optional)</text>
+    <text x="508" y="578" class="s">page · box · quote</text>
+
+    <text x="724" y="460" class="m">4</text><text x="744" y="460" class="h">Verify</text>
+    <text x="724" y="488" class="b">Is the value on</text><text x="724" y="508" class="b">the page?</text>
+    <text x="724" y="534" class="b">Units, ranges,</text><text x="724" y="554" class="b">confidence</text>
+    <text x="724" y="578" class="s">unverified → lower</text>
+
+    <text x="940" y="460" class="m">5</text><text x="960" y="460" class="h">Project model</text>
+    <text x="940" y="488" class="b">Canonical value per</text><text x="940" y="508" class="b">fact, all sources kept</text>
+    <text x="940" y="534" class="b">Chainage index of</text><text x="940" y="554" class="b">sections, structures</text>
+    <text x="940" y="578" class="s">reviewer edits re-run</text>
+
+    <text x="1156" y="460" class="m">6</text><text x="1176" y="460" class="h">Rule engine</text>
+    <text x="1156" y="488" class="b">46 rules in 8</text><text x="1156" y="508" class="b">categories</text>
+    <text x="1156" y="534" class="b">Deterministic</text><text x="1156" y="554" class="b">@check functions</text>
+    <text x="1156" y="578" class="s">fail · unable to evaluate</text>
+
+    <text x="1372" y="460" class="m">7</text><text x="1392" y="460" class="h">Findings</text>
+    <text x="1372" y="488" class="b">≥ 1 evidence each:</text><text x="1372" y="508" class="b">page, box or cell</text>
+    <text x="1372" y="534" class="b">Dedupe key keeps</text><text x="1372" y="554" class="b">decisions on re-run</text>
+    <text x="1372" y="578" class="s">comment text</text>
+
+    <g class="ln">
+      <line x1="256" y1="510" x2="272" y2="510" marker-end="url(#a)"/>
+      <line x1="472" y1="510" x2="488" y2="510" marker-end="url(#a)"/>
+      <line x1="688" y1="510" x2="704" y2="510" marker-end="url(#a)"/>
+      <line x1="904" y1="510" x2="920" y2="510" marker-end="url(#a)"/>
+      <line x1="1120" y1="510" x2="1136" y2="510" marker-end="url(#a)"/>
+      <line x1="1336" y1="510" x2="1352" y2="510" marker-end="url(#a)"/>
+    </g>
+  </g>
+
+  <!-- row 4: inputs -->
+  <rect x="276" y="650" width="520" height="118" rx="12" fill="#eefaf7" stroke="#0f7b6c" stroke-width="2"/>
+  <text x="296" y="680" class="h">LLM adapter · optional</text>
+  <text x="490" y="680" class="m">core/llm · prompts/</text>
+  <text x="296" y="706" class="b">Claude (or on-prem) behind one interface, cached, versioned prompts</text>
+  <text x="296" y="728" class="b">Used for: classify, extract, narrative checks, Ask the DPR</text>
+  <text x="296" y="752" class="s">Output kept only if it quotes the page verbatim · never decides numbers</text>
+  <path d="M374 650 V594" class="dl" marker-end="url(#a)"/>
+  <path d="M590 650 V594" class="dl" marker-end="url(#a)"/>
+
+  <rect x="1016" y="650" width="250" height="118" rx="12" fill="#ffffff" stroke="#1f4e8c" stroke-width="2"/>
+  <text x="1036" y="680" class="h">rules/*.yaml</text>
+  <text x="1036" y="706" class="b">id, severity, message,</text>
+  <text x="1036" y="728" class="b">comment, reference</text>
+  <text x="1036" y="752" class="s">+ admin overrides in DB</text>
+
+  <rect x="1286" y="650" width="274" height="118" rx="12" fill="#ffffff" stroke="#1f4e8c" stroke-width="2"/>
+  <text x="1306" y="680" class="h">kb/*.yaml</text>
+  <text x="1306" y="706" class="b">Thresholds, code editions,</text>
+  <text x="1306" y="728" class="b">DPR checklist, SOR</text>
+  <text x="1306" y="752" class="s">marked verify → THRESHOLDS.md</text>
+  <path d="M1141 650 V594" class="ln" marker-end="url(#a)"/>
+  <path d="M1300 650 V620 H1260 V594" class="ln" marker-end="url(#a)"/>
+
+  <!-- row 5: storage and eval -->
+  <rect x="40" y="820" width="720" height="128" rx="12" fill="#ffffff" stroke="#e3e6eb" stroke-width="2"/>
+  <text x="60" y="852" class="h">Database</text>
+  <text x="150" y="852" class="s">SQLite locally · PostgreSQL + pgvector with Docker · Alembic migrations</text>
+  <text x="60" y="880" class="b">projects · documents · pages · facts · findings · finding evidence</text>
+  <text x="60" y="902" class="b">reviewer decisions (finding events) · audit log · rule overrides · users</text>
+  <text x="60" y="930" class="s">written by the pipeline (stage 7) · read and updated by the API</text>
+
+  <rect x="790" y="820" width="360" height="128" rx="12" fill="#ffffff" stroke="#e3e6eb" stroke-width="2"/>
+  <text x="810" y="852" class="h">File storage</text>
+  <text x="810" y="880" class="b">Uploaded PDFs and XLSX,</text>
+  <text x="810" y="902" class="b">content-hashed per project</text>
+  <text x="810" y="930" class="s">page images rendered on demand</text>
+
+  <rect x="1180" y="820" width="380" height="128" rx="12" fill="#ffffff" stroke="#e3e6eb" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="1200" y="852" class="h">Eval harness</text>
+  <text x="1316" y="852" class="m">eval/</text>
+  <text x="1200" y="880" class="b">Synthetic golden DPR, 20 planted</text>
+  <text x="1200" y="902" class="b">defects, recall / precision, perf</text>
+  <text x="1200" y="930" class="s">calls core.pipeline only (independent truth)</text>
+
+  <path d="M1542 520 H1582 V798 H400 V816" class="ln" marker-end="url(#a)"/>
+  <text x="410" y="790" class="s">facts, findings and evidence stored</text>
+
+  <!-- legend -->
+  <g transform="translate(40 1000)">
+    <rect width="18" height="18" rx="4" fill="#f7f8fa" stroke="#1f4e8c" stroke-width="2"/>
+    <text x="28" y="14" class="b">Deterministic code and data</text>
+    <rect x="270" width="18" height="18" rx="4" fill="#eefaf7" stroke="#0f7b6c" stroke-width="2"/>
+    <text x="298" y="14" class="b">AI-assisted reading (optional, cited)</text>
+    <rect x="590" width="18" height="18" rx="4" fill="#fff4ec" stroke="#c4590a" stroke-width="2"/>
+    <text x="618" y="14" class="b">Human decision</text>
+    <line x1="800" y1="9" x2="840" y2="9" class="ln" marker-end="url(#a)"/>
+    <text x="850" y="14" class="b">data / control flow</text>
+    <line x1="1020" y1="9" x2="1060" y2="9" class="dl" marker-end="url(#a)"/>
+    <text x="1070" y="14" class="b">optional or indirect</text>
+    <text x="0" y="56" class="s">No finding without evidence · LLMs never decide numeric compliance · missing inputs give "unable to evaluate" · thresholds live in YAML</text>
+  </g>
+</svg>

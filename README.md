@@ -3,6 +3,25 @@
 AI-assisted review and validation of Detailed Project Reports (DPRs) for National Highway projects.
 Every finding is pinned to a chainage, a page, and a code clause. Start with [PROJECT.md](PROJECT.md).
 
+## Demo video
+
+[![ChainNCheck demo video: click to play (22 s)](docs/media/chainncheck-demo-poster.jpg)](docs/media/chainncheck-demo.mp4)
+
+▶ [Watch the 22-second demo](docs/media/chainncheck-demo.mp4): spot a 5.0 m underpass clearance on page 12 of a test
+DPR, see ChainNCheck flag it with the page highlighted, walk the corridor km by km, and catch a length mismatch between
+the report and the BOQ. Shown on the synthetic golden DPR.
+
+## Architecture
+
+![ChainNCheck architecture: web app, FastAPI, job runner, the seven-stage review pipeline, rules and knowledge base, optional LLM adapter, database, file storage and eval harness](docs/architecture.svg)
+
+The web app talks to FastAPI through its `/api` proxy. Uploads go to file storage, and processing runs either inside the
+API or on a Celery worker. The review pipeline in `core/` reads every page (with OCR for scans), extracts facts that keep
+their page and position, builds one project model indexed by chainage, and runs 46 deterministic checks defined in
+`rules/` with thresholds from `kb/`. An optional LLM helps read documents, but its output is kept only when it quotes
+the page, and it never decides compliance. Every finding is stored with its evidence, and the reviewer makes the call.
+More detail: [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ## Quick start (no Docker)
 
 ```bash
@@ -53,6 +72,7 @@ frontend/  Next.js 16 reviewer UI
 eval/      golden DPR generator + scorer (independent of backend/core)
 rules/     check definitions (YAML)          kb/  code parameter tables, synthetic SOR
 prompts/   versioned LLM prompts
+docs/      architecture diagram, demo video and poster
 ```
 
 Docs: [PRD](PRD.md) · [Scope](SCOPE.md) · [Features & checks](FEATURES.md) · [Architecture](ARCHITECTURE.md) ·
