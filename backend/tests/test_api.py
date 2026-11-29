@@ -9,6 +9,19 @@ def test_health(client: TestClient):
     assert r.json() == {"status": "ok", "db": "sqlite"}
 
 
+def test_api_prefix_routing(client: TestClient):
+    r = client.get("/api/health")
+    assert r.status_code == 200
+    assert r.json() == {"status": "ok", "db": "sqlite"}
+
+    reg = client.post(
+        "/api/auth/register",
+        json={"email": "api@x.in", "name": "api", "password": "s3cret-pass", "role": "reviewer"},
+    )
+    assert reg.status_code == 201
+    assert client.get("/api/auth/me").json()["email"] == "api@x.in"
+
+
 def test_first_user_is_admin_and_others_cannot_self_assign_admin(client: TestClient):
     assert register(client, "a@x.in").json()["role"] == "admin"
     assert register(client, "b@x.in", role="admin").status_code == 403

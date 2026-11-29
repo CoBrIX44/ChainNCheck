@@ -1,7 +1,7 @@
 import uuid
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, HTTPException, Response, UploadFile, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, UploadFile, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -102,12 +102,17 @@ def _document_for_user(document_id: uuid.UUID, db: Session, user: User) -> Docum
 
 @router.get("/documents/{document_id}/pages/{page_no}", response_model=PageOut)
 def get_page(
-    document_id: uuid.UUID, page_no: int, db: Session = Depends(get_db), user: User = Depends(current_user)
+    document_id: uuid.UUID,
+    page_no: int,
+    request: Request,
+    db: Session = Depends(get_db),
+    user: User = Depends(current_user),
 ) -> PageOut:
     _document_for_user(document_id, db, user)
     page = db.scalar(select(Page).where(Page.document_id == document_id, Page.page_no == page_no))
     if page is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Page not found (document not processed yet?)")
+    prefix = request.scope.get("root_path", "").rstrip("/")
     return PageOut(
         document_id=document_id,
         page_no=page_no,
@@ -120,7 +125,7 @@ def get_page(
         text=page.text,
         words=page.words,
         tables=page.tables,
-        image_url=f"/documents/{document_id}/pages/{page_no}/image",
+        image_url=f"{prefix}/documents/{document_id}/pages/{page_no}/image",
     )
 
 
