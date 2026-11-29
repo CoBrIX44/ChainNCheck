@@ -28,7 +28,8 @@ def current_user(
         if os.environ.get("VERCEL") and get_settings().database_url.startswith("sqlite"):
             raise HTTPException(
                 status.HTTP_401_UNAUTHORIZED,
-                "User not found (ephemeral SQLite reset across serverless instances — set DATABASE_URL in Vercel)",
+                "User not found (ephemeral SQLite reset across serverless instances"
+                " — set DATABASE_URL in Vercel)",
             )
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "User not found")
     return user
