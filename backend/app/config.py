@@ -1,11 +1,33 @@
 import os
 from functools import lru_cache
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+def normalize_database_url(url: str) -> str:
+    """Ensure Postgres URLs use the psycopg3 driver and strip pooler-only query params."""
+    url = url.strip()
+    if url.startswith("postgres://"):
+        url = "postgresql+psycopg://" + url.removeprefix("postgres://")
+    elif url.startswith("postgresql://"):
+        url = "postgresql+psycopg://" + url.removeprefix("postgresql://")
+    if url.startswith("postgresql+psycopg://"):
+        parsed = urlsplit(url)
+        params = [
+            (k, v)
+            for k, v in parse_qsl(parsed.query, keep_blank_values=True)
+            if k not in {"pgbouncer", "supa"}
+        ]
+        url = urlunsplit(parsed._replace(query=urlencode(params)))
+    return url
+
+
 def _default_database_url() -> str:
+    for key in ("POSTGRES_URL", "POSTGRES_URL_NON_POOLING"):
+        if val := os.environ.get(key):
+            return normalize_database_url(val)
     return "sqlite:////tmp/chainncheck.db" if os.environ.get("VERCEL") else "sqlite:///./chainncheck.db"
 
 
@@ -42,6 +64,13 @@ class Settings(BaseSettings):
     model_extract: str = "claude-sonnet-5-5"
     model_reason: str = "claude-opus-5-5"
     embed_model: str = "BAAI/bge-m3"
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def _clean_database_url(cls, v: object) -> str:
+        if isinstance(v, str) and v.strip():
+            return normalize_database_url(v)
+        return _default_database_url()
 
 
 @lru_cache

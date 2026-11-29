@@ -22,6 +22,18 @@ def test_api_prefix_routing(client: TestClient):
     assert client.get("/api/auth/me").json()["email"] == "api@x.in"
 
 
+def test_normalize_database_url_for_supabase():
+    from app.config import normalize_database_url
+
+    assert (
+        normalize_database_url(
+            "postgres://postgres.ref:pw@aws-0-ap-northeast-1.pooler.supabase.com:6543/postgres?pgbouncer=true&sslmode=require&supa=base-pooler.x"
+        )
+        == "postgresql+psycopg://postgres.ref:pw@aws-0-ap-northeast-1.pooler.supabase.com:6543/postgres?sslmode=require"
+    )
+    assert normalize_database_url("sqlite:///./chainncheck.db") == "sqlite:///./chainncheck.db"
+
+
 def test_first_user_is_admin_and_others_cannot_self_assign_admin(client: TestClient):
     assert register(client, "a@x.in").json()["role"] == "admin"
     assert register(client, "b@x.in", role="admin").status_code == 403

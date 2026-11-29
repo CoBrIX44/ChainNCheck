@@ -39,9 +39,9 @@ export function LoginForm() {
             );
       qc.setQueryData(qk.me, user);
       const next = new URLSearchParams(window.location.search).get("next");
-      router.replace(next && next.startsWith("/") ? next : "/");
+      router.replace(next && next.startsWith("/") && !next.startsWith("//") ? next : "/");
     } catch (err) {
-      setError((err as Error).message);
+      setError((err as Error).message || "Authentication failed");
     } finally {
       setBusy(false);
     }

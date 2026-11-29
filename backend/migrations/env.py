@@ -31,6 +31,7 @@ def run_migrations_online() -> None:
     with engine.connect() as connection:
         if connection.dialect.name == "postgresql":
             connection.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+            connection.execute(text("SET search_path TO public, extensions"))
             connection.commit()
         context.configure(
             connection=connection,

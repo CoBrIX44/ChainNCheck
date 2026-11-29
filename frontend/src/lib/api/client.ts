@@ -21,12 +21,20 @@ type Result<T> = { data?: T; error?: unknown; response: Response };
 export async function unwrap<T>(p: Promise<Result<T>>): Promise<T> {
   const { data, error, response } = await p;
   if (error !== undefined || !response.ok) {
-    throw new ApiError(response.status, detailOf(error) ?? response.statusText);
+    throw new ApiError(
+      response.status,
+      detailOf(error) || response.statusText || `Request failed (HTTP ${response.status})`,
+    );
   }
   return data as T;
 }
 
 function detailOf(error: unknown): string | undefined {
+  if (typeof error === "string") {
+    const trimmed = error.trim();
+    if (!trimmed || trimmed.startsWith("<")) return undefined;
+    return trimmed.length > 240 ? `${trimmed.slice(0, 240)}…` : trimmed;
+  }
   if (error && typeof error === "object" && "detail" in error) {
     const d = (error as { detail: unknown }).detail;
     if (typeof d === "string") return d;
