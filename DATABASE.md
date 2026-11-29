@@ -115,6 +115,11 @@ llm_cache(key text pk, model text, prompt_version text, response jsonb, created_
 - `facts.entity_key text` (e.g. `MNB-5`), `facts.section`, `facts.label`, `facts.flags jsonb`
 - `findings.reference`, `findings.verify`; `rules.version` / `findings.rule_version` are content hashes
 
+- `facts.seq` — extraction order; facts are reloaded in this order so the DB-built model (and every
+  canonical-value tie-break) matches the in-memory pipeline exactly
+- `rule_overrides(rule_id pk, enabled, severity, params jsonb, updated_by, updated_at)` — admin overrides
+  of YAML rules; an override changes the rule's version hash
+
 ## 3. Key conventions
 
 - Chainage stored as **numeric km** (`123.450`); formatted `km 123+450` in UI.

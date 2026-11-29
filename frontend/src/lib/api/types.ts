@@ -20,3 +20,9 @@ export type SheetWindow = {
   rows: { row: number; cells: { ref: string; value: string | number | null }[] }[];
   sheets: string[];
 };
+export type Overview = S["OverviewOut"];
+export type Pin = S["Pin"];
+export type AskResult = S["AskOut"];
+export type AskFact = S["AskFact"];
+export type RuleInfo = S["RuleOut"];
+export type DryRun = S["DryRunOut"];

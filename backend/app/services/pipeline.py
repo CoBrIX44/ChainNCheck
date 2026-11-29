@@ -152,10 +152,11 @@ def _persist_facts(
     }
     db.execute(delete(M.Fact).where(M.Fact.project_id == project_id))
     ids: list[uuid.UUID] = []
-    for f in facts:
+    for seq, f in enumerate(facts):
         sheet_id = sheet_ids.get((f.doc, f.cell.split("!")[0])) if f.cell else None
         row = M.Fact(
             project_id=project_id,
+            seq=seq,
             key=f.key,
             entity_type=f.entity_type,
             entity_key=f.entity,

@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any, Literal
 
 from core.extract.facts import Fact
@@ -120,3 +120,41 @@ class Finding:
             "chainage_to": self.chainage_to,
             "message": self.message,
         }
+
+
+def apply_override(rule: Rule, override: dict[str, Any]) -> Rule:
+    """Rule with admin overrides applied (enabled / severity / params merged over YAML params).
+    The version hash covers the override, so findings record exactly which definition produced them."""
+    if not override:
+        return rule
+    params = {**rule.params, **(override.get("params") or {})}
+    new = replace(
+        rule,
+        enabled=override.get("enabled", rule.enabled),
+        severity=override.get("severity", rule.severity),
+        params=params,
+    )
+    digest = hashlib.sha256(
+        json.dumps([rule.version, override], sort_keys=True, default=str).encode()
+    ).hexdigest()
+    return replace(new, version=digest[:12])
+
+
+def validate_override(rule: Rule, override: dict[str, Any]) -> list[str]:
+    """Problems with a proposed override; empty list when valid. Only existing params can be changed,
+    and only to a value of the same kind (number stays number)."""
+    errors: list[str] = []
+    sev = override.get("severity")
+    if sev is not None and sev not in ("critical", "major", "minor", "info"):
+        errors.append(f"invalid severity {sev!r}")
+    for k, v in (override.get("params") or {}).items():
+        if k not in rule.params:
+            errors.append(f"unknown parameter {k!r} (rule has {sorted(rule.params) or 'none'})")
+            continue
+        default = rule.params[k]
+        if isinstance(default, int | float) and not isinstance(default, bool):
+            if not isinstance(v, int | float) or isinstance(v, bool) or v < 0:
+                errors.append(f"{k} must be a non-negative number")
+        elif not isinstance(v, type(default)):
+            errors.append(f"{k} must be {type(default).__name__}")
+    return errors

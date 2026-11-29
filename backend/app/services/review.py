@@ -18,8 +18,9 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app import models as M
+from app.services.rules import effective_rules
 from core.engine.context import PageRef, ReviewContext
-from core.engine.loader import load_rules, rules_hash
+from core.engine.loader import rules_hash
 from core.engine.runner import run_rules
 from core.engine.types import Evidence, Finding, Rule
 from core.extract.facts import Fact
@@ -34,6 +35,11 @@ def _f(v: Decimal | None) -> float | None:
     return float(v) if v is not None else None
 
 
+def _text_value(v: str | None) -> Any:
+    """Booleans are persisted as text ("True"/"False"); restore them, or "False" would be truthy."""
+    return {"True": True, "False": False}.get(v, v) if v is not None else None
+
+
 def load_facts(db: Session, project_id: uuid.UUID) -> tuple[list[Fact], dict[int, uuid.UUID]]:
     """Core Facts from DB rows (edited values applied). Returns facts and id(fact) -> fact row id."""
     rows = db.execute(
@@ -42,12 +48,12 @@ def load_facts(db: Session, project_id: uuid.UUID) -> tuple[list[Fact], dict[int
         .outerjoin(M.Sheet, M.Fact.sheet_id == M.Sheet.id)
         .outerjoin(M.Document, (M.Document.id == M.Page.document_id) | (M.Document.id == M.Sheet.document_id))
         .where(M.Fact.project_id == project_id)
-        .order_by(M.Fact.created_at, M.Fact.id)
+        .order_by(M.Fact.seq, M.Fact.id)  # extraction order -> same model as the pipeline
     ).all()
     facts: list[Fact] = []
     ids: dict[int, uuid.UUID] = {}
     for r, page_no, sheet, filename in rows:
-        value: Any = _f(r.value_num) if r.value_num is not None else r.value_text
+        value: Any = _f(r.value_num) if r.value_num is not None else _text_value(r.value_text)
         flags = list(r.flags or [])
         if r.edited_value and "value" in r.edited_value:
             value = r.edited_value["value"]
@@ -179,7 +185,7 @@ def _locations(db: Session, project_id: uuid.UUID) -> dict[tuple[str, Any], uuid
 def run_checks(
     db: Session, project_id: uuid.UUID, llm: LLMClient | None = None, user_id: uuid.UUID | None = None
 ) -> dict[str, Any]:
-    rules = load_rules()
+    rules = effective_rules(db)
     sync_rules(db, rules)
     run = M.CheckRun(
         project_id=project_id,

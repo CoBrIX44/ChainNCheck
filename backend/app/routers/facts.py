@@ -9,7 +9,7 @@ from app.deps import project_for_member, require_roles
 from app.models import AuditLog, Document, Fact, Page, Project, ProjectMember, Sheet, User
 from app.schemas import FactEdit, FactOut
 from app.services.llm import get_llm
-from app.services.review import run_checks
+from app.services.review import _text_value, run_checks
 
 router = APIRouter(tags=["facts"])
 
@@ -19,7 +19,7 @@ def _out(f: Fact, page: Page | None, doc: Document | None, sheet: Sheet | None) 
         id=f.id,
         key=f.key,
         entity=f.entity_key,
-        value=float(f.value_num) if f.value_num is not None else f.value_text,
+        value=float(f.value_num) if f.value_num is not None else _text_value(f.value_text),
         edited_value=(f.edited_value or {}).get("value"),
         unit=f.unit,
         chainage_from=float(f.chainage_from) if f.chainage_from is not None else None,

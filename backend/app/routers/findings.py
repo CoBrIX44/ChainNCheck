@@ -6,7 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.deps import current_user, project_for_member, require_roles
+from app.deps import project_for_member, require_roles
 from app.models import (
     AuditLog,
     Document,
@@ -25,12 +25,10 @@ from app.schemas import (
     FindingSummary,
     FindingUpdate,
     ManualFindingIn,
-    RuleOut,
 )
 from app.services.export import matrix_rows, to_pdf, to_xlsx
 from app.services.llm import get_llm
 from app.services.review import run_checks
-from core.engine.loader import load_rules
 
 router = APIRouter(tags=["findings"])
 XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -150,7 +148,7 @@ def update_finding(
 ) -> FindingOut:
     f = _finding_for_user(db, finding_id, user)
     if body.status == "rejected" and not (body.reason and body.reason.strip()):
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "A reason is required to reject a finding")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "A reason is required to reject a finding")
     before = {"status": f.status, "final_comment": f.final_comment}
     if body.final_comment is not None:
         f.final_comment = body.final_comment
@@ -237,22 +235,6 @@ def rerun_checks(
     if project.status in ("queued", "processing"):
         raise HTTPException(status.HTTP_409_CONFLICT, "Project is being processed")
     return run_checks(db, project.id, get_llm(), user.id)
-
-
-@router.get("/rules", response_model=list[RuleOut])
-def list_rules(user: User = Depends(current_user)) -> list[RuleOut]:
-    return [
-        RuleOut(
-            id=r.id,
-            title=r.title,
-            category=r.category,
-            severity=r.severity,
-            reference=r.reference,
-            verify=r.verify,
-            enabled=r.enabled,
-        )
-        for r in load_rules()
-    ]
 
 
 @router.get("/projects/{project_id}/export")

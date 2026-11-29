@@ -30,7 +30,7 @@ Assumes a **7-day** hackathon build (compress proportionally if shorter; cut lin
 ## Phase 4 — AI depth & differentiation (Day 5 – Day 6)
 - NARR checks (LLM with citations), chainage strip, completeness scorecard, cost benchmark.
 - Ask-the-DPR (if time).
-- **M4:** eval recall ≥ 85 %, precision ≥ 80 %.
+- **M4:** eval recall ≥ 85 %, precision ≥ 80 %. ✅ *100 % / 100 % on digital and scanned golden DPRs; overview, chainage strip, Ask-the-DPR and rule admin shipped (Phase 4).*
 
 ## Phase 5 — Hardening & demo (Day 7)
 - Performance pass (500 pages < 10 min), error states, seed demo project.

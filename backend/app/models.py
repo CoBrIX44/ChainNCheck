@@ -144,6 +144,9 @@ class Fact(IdMixin, Base):
     __table_args__ = (Index("ix_facts_project_key", "project_id", "key"),)
     project_id: Mapped[uuid.UUID] = _fk("projects.id")
     key: Mapped[str] = mapped_column(String(200))  # e.g. project.length_km
+    seq: Mapped[int] = mapped_column(
+        Integer, default=0, server_default="0"
+    )  # extraction order (stable model)
     entity_type: Mapped[str | None] = mapped_column(String(50))
     entity_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
     entity_key: Mapped[str | None] = mapped_column(String(100), index=True)  # e.g. "MNB-5"
@@ -384,3 +387,17 @@ class LlmCache(Base):
     prompt_version: Mapped[str] = mapped_column(String(30))
     response: Mapped[dict] = mapped_column(JSONType)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class RuleOverride(Base):
+    """Admin overrides of a YAML rule (enabled / severity / rule params). YAML stays the source default."""
+
+    __tablename__ = "rule_overrides"
+    rule_id: Mapped[str] = mapped_column(String(20), primary_key=True)
+    enabled: Mapped[bool | None] = mapped_column(Boolean)
+    severity: Mapped[str | None] = mapped_column(String(10))
+    params: Mapped[dict | None] = mapped_column(JSONType)
+    updated_by: Mapped[uuid.UUID | None] = _fk("users.id", nullable=True, ondelete="SET NULL")
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )

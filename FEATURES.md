@@ -145,6 +145,12 @@ editions (flag `verify: true` until signed off).
 
 **Total: 50 checks (25 ★).**
 
+### Product feature status (end of Phase 4)
+
+Built: F-01…F-18 (F-16 Ask-the-DPR answers with an LLM only when one is configured; without it, it
+returns the ranked passages and matching facts). Not built: F-19 re-submission diff, F-20 drawing vision
+checks, F-21 GIS overlay.
+
 ### Implementation status (Phase 2)
 
 46 rules are implemented (`rules/*.yaml`, `backend/core/checks/`). Not yet implemented: COMP-07, GEOM-09,

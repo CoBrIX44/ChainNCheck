@@ -52,6 +52,7 @@ export function AppShell({ crumb, actions, children }: {
         {crumb && <span className="text-muted">/</span>}
         <div className="min-w-0 flex-1 truncate text-sm">{crumb}</div>
         {actions}
+        <Link href="/rules" className="text-xs text-muted hover:text-text">Rules</Link>
         <span className="hidden text-xs text-muted sm:inline">
           {me.data.name} · <span className="capitalize">{me.data.role}</span>
         </span>

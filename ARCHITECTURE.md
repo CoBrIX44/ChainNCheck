@@ -136,9 +136,12 @@ GET    /documents/{id}/sheets/{name}  workbook rows around a cell
 GET    /projects/{id}/findings/summary  counts by severity / category / status
 POST   /projects/{id}/checks          re-run checks
 GET    /projects/{id}/events          SSE pipeline progress
-POST   /projects/{id}/ask             grounded Q&A (P1)
-GET/PUT /rules/{id}                   rule admin (P1)
-POST   /rules/{id}/dry-run            (P1)
+GET    /projects/{id}/overview        chainage strip, completeness, cost benchmark, readiness
+POST   /projects/{id}/ask             grounded Q&A (BM25 + facts; LLM answer only with verbatim citations)
+GET    /rules                         catalogue with effective vs default settings
+PUT    /rules/{id}/override           admin override (enabled / severity / params), audited
+DELETE /rules/{id}/override           reset to YAML defaults
+POST   /rules/{id}/dry-run            proposed vs current findings on one project (nothing saved)
 ```
 
 ## 8. Deployment

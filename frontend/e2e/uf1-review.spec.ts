@@ -33,6 +33,20 @@ test("reviewer uploads a DPR, reviews findings with evidence, decides and export
   await expect(page.getByRole("heading", { name: "Reviewing the package…" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "findings" })).toBeVisible({ timeout: 180_000 });
 
+  // --- overview: readiness, completeness, chainage strip; a pin opens its finding -----------------
+  await expect(page.getByText("Return to consultant")).toBeVisible();
+  await expect(page.getByText("GADs for listed structures (39/40)")).toBeVisible();
+  await page.getByRole("button", { name: /^GEOM-02 critical at km 38\+400/ }).click();
+  await expect(page.getByRole("region", { name: "Finding detail" }).getByText("GEOM-02", { exact: true })).toBeVisible();
+
+  // --- ask the DPR (no LLM configured: cited passages + facts) ------------------------------------
+  await page.getByRole("tab", { name: "ask" }).click();
+  await page.getByLabel("Question about the DPR").fill("What is the total project cost?");
+  await page.getByRole("button", { name: "Ask", exact: true }).click();
+  await expect(page.getByText("project.tpc_cr")).toBeVisible();
+  await expect(page.getByText("cost.tpc_cr")).toBeVisible();
+  await page.getByRole("tab", { name: "findings" }).click();
+
   const list = page.getByRole("listbox", { name: "Findings list" });
   await expect(list.getByRole("option").first()).toBeVisible();
   // all 20 planted defect classes surface; spot-check a few rules
@@ -46,9 +60,11 @@ test("reviewer uploads a DPR, reviews findings with evidence, decides and export
   await expect(detail.locator(".border-primary.bg-primary\\/25")).toHaveCount(1);
 
   // --- keyboard accept + undo toast ---------------------------------------------------------------
-  const firstRule = await list.getByRole("option").first().locator(".font-mono").first().textContent();
+  // the selected finding (here GEOM-02, opened from its strip pin) is the one "a" accepts
+  const selectedRule = await list.locator('[role="option"][aria-selected="true"] .font-mono').first().textContent();
+  expect(selectedRule).toBe("GEOM-02");
   await page.keyboard.press("a");
-  await expect(page.getByRole("status").filter({ hasText: `${firstRule} accepted` })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: `${selectedRule} accepted` })).toBeVisible();
 
   // --- BOQ evidence shows the cell in its sheet, then reject with a reason -----------------------
   await page.getByLabel("Search findings").fill("COST-01");

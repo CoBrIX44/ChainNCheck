@@ -114,6 +114,7 @@ export function useUpdateFinding(projectId: string) {
     onSettled: () => {
       qc.invalidateQueries({ queryKey: qk.findings(projectId) });
       qc.invalidateQueries({ queryKey: qk.summary(projectId) });
+      qc.invalidateQueries({ queryKey: ["overview", projectId] });
     },
   });
 }
@@ -128,6 +129,15 @@ export function useEditFact(projectId: string) {
       qc.invalidateQueries({ queryKey: ["facts", projectId] });
       qc.invalidateQueries({ queryKey: qk.findings(projectId) });
       qc.invalidateQueries({ queryKey: qk.summary(projectId) });
+      qc.invalidateQueries({ queryKey: ["overview", projectId] });
     },
   });
 }
+
+export const useOverview = (id: string) =>
+  useQuery({
+    queryKey: ["overview", id],
+    queryFn: () => unwrap(api.GET("/projects/{project_id}/overview", { params: { path: { project_id: id } } })),
+  });
+
+export const useRules = () => useQuery({ queryKey: ["rules"], queryFn: () => unwrap(api.GET("/rules")) });

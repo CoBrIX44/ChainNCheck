@@ -34,10 +34,10 @@ def report_pdf(gradient: str) -> bytes:
     line("5 Design Standards", 14)
     table(
         [
-            ["Section", "From", "To", "Terrain", "Design speed"],
-            ["S1", "km 0+000", "km 4+000", "Plain", "100"],
+            ["Section", "From", "To", "Terrain", "Design speed", "Remarks"],
+            ["S1", "km 0+000", "km 4+000", "Plain", "100", "Existing alignment"],
         ],
-        [60, 80, 80, 80, 80],
+        [50, 70, 70, 60, 70, 110],
     )
     line("6 Alignment and Geometric Design", 14)
     table(

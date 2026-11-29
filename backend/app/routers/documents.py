@@ -171,7 +171,7 @@ def get_sheet_window(
             try:
                 center = coordinate_from_string(cell)[1]
             except ValueError as exc:
-                raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Bad cell reference") from exc
+                raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Bad cell reference") from exc
         radius = max(1, min(radius, 50))
         lo = max(1, center - radius)
         rows = []

@@ -13,18 +13,32 @@ import type { Finding, Severity } from "@/lib/api/types";
 import { SEVERITY_ORDER, cn, isTyping, kmRange } from "@/lib/format";
 import { qk, useFindings, useMe, useSummary, useUpdateFinding } from "@/lib/hooks";
 
+import { AskPanel } from "./ask";
 import { FindingDetail } from "./detail";
 import { FactsPanel } from "./facts";
+import { OverviewPanel } from "./overview";
 
-type Tab = "findings" | "facts";
+type Tab = "overview" | "findings" | "facts" | "ask";
+const TABS: Tab[] = ["overview", "findings", "facts", "ask"];
 type StatusFilter = "todo" | "accepted" | "rejected" | "all";
 
 export function ReviewWorkspace({ projectId }: { projectId: string }) {
-  const [tab, setTab] = useState<Tab>("findings");
+  // deep links to a finding (?f=) open on the Findings tab; otherwise start with the overview
+  const [tab, setTab] = useState<Tab>(() =>
+    typeof window !== "undefined" && new URLSearchParams(window.location.search).get("f") ? "findings" : "overview");
+  function openFinding(id: string) {
+    const u = new URL(window.location.href);
+    u.searchParams.set("f", id);
+    window.history.replaceState(null, "", u);
+    setTab("findings");
+  }
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <SummaryBar projectId={projectId} tab={tab} setTab={setTab} />
-      {tab === "findings" ? <FindingsView projectId={projectId} /> : <FactsPanel projectId={projectId} />}
+      {tab === "overview" && <OverviewPanel projectId={projectId} onOpenFinding={openFinding} />}
+      {tab === "findings" && <FindingsView projectId={projectId} />}
+      {tab === "facts" && <FactsPanel projectId={projectId} />}
+      {tab === "ask" && <AskPanel projectId={projectId} />}
     </div>
   );
 }
@@ -58,7 +72,7 @@ function SummaryBar({ projectId, tab, setTab }: { projectId: string; tab: Tab; s
   return (
     <div className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-2 border-b border-border bg-surface px-4 py-2">
       <div role="tablist" className="flex gap-1">
-        {(["findings", "facts"] as Tab[]).map((t) => (
+        {TABS.map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
                   className={cn("rounded-md px-3 py-1.5 text-sm font-medium capitalize",
                     tab === t ? "bg-primary/10 text-primary" : "text-muted hover:text-text")}>

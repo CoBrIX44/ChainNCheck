@@ -27,7 +27,7 @@ uv run ruff check . ../eval && uv run ruff format --check . ../eval && uv run my
 cd frontend && pnpm i && pnpm dev            # web on :3000, proxies /api/* → :8000
 pnpm typecheck && pnpm lint && pnpm build
 pnpm gen:api                                 # regenerate API types after backend schema changes
-pnpm e2e                                     # Playwright UF-1 (starts its own API :8001 + web :3001)
+pnpm e2e                                     # Playwright UF-1 + overview + ask (starts its own API :8001 + web :3001)
 ```
 
 - The eval harness (`eval/`) must **never import `backend/core`** — it is the independent ground truth.
@@ -42,7 +42,7 @@ pnpm e2e                                     # Playwright UF-1 (starts its own A
 2. **LLMs never decide numeric compliance.** Use them for extraction or narrative checks only.
 3. **Never silently pass** on missing inputs — emit `unable_to_evaluate`.
 4. **Thresholds live in `rules/*.yaml` or `kb/`**, never hard-coded in Python.
-5. Units through `pint`; chainage as numeric km.
+5. Fact keys carry their unit (`_km`, `_m`, `_cr`, `_rs`, `_pct`); chainage as numeric km. Add `pint` only when a check needs conversion.
 6. Prompts live in `prompts/` with a version string; changing one requires re-running `eval`.
 7. Don't commit secrets, real confidential DPRs, or full IRC code text.
 8. Keep `core/` free of FastAPI/Celery imports (pure, testable).

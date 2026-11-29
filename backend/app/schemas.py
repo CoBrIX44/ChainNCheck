@@ -84,7 +84,7 @@ class FactOut(BaseModel):
     id: uuid.UUID
     key: str
     entity: str | None
-    value: float | str | None
+    value: float | str | bool | None
     edited_value: Any | None
     unit: str | None
     chainage_from: float | None
@@ -176,7 +176,203 @@ class RuleOut(BaseModel):
     id: str
     title: str
     category: str
-    severity: str
+    severity: str  # effective
+    default_severity: str
     reference: str
     verify: bool
-    enabled: bool
+    enabled: bool  # effective
+    default_enabled: bool
+    check: str
+    message: str
+    comment: str
+    params: dict[str, Any]  # effective
+    default_params: dict[str, Any]
+    overridden: bool
+    version: str
+
+
+class RuleOverrideIn(BaseModel):
+    enabled: bool | None = None
+    severity: Literal["critical", "major", "minor", "info"] | None = None
+    params: dict[str, Any] | None = None
+
+
+class DryRunIn(RuleOverrideIn):
+    project_id: uuid.UUID
+
+
+# ---------------------------------------------------------------- overview
+class StripSegment(BaseModel):
+    id: str
+    from_km: float
+    to_km: float
+    terrain: str | None
+    design_speed: float | None
+    bypass: bool
+
+
+class StripStructure(BaseModel):
+    id: str
+    type: str
+    label: str | None
+    chainage: float
+    span: str | None
+    vertical_clearance_m: float | None
+
+
+class StripCurve(BaseModel):
+    id: str
+    chainage: float
+    radius_m: float | None
+    design_speed: float | None
+
+
+class StripGrade(BaseModel):
+    id: str
+    from_km: float
+    to_km: float
+    gradient_pct: float | None
+
+
+class StripClearance(BaseModel):
+    id: str
+    type: str | None
+    status: str | None
+    from_km: float | None
+    to_km: float | None
+
+
+class Strip(BaseModel):
+    start_km: float | None
+    end_km: float | None
+    segments: list[StripSegment]
+    structures: list[StripStructure]
+    curves: list[StripCurve]
+    grades: list[StripGrade]
+    clearances: list[StripClearance]
+
+
+class CompletenessItem(BaseModel):
+    group: str
+    key: str
+    label: str
+    present: bool
+    where: str | None
+    missing: list[str] = []
+
+
+class Completeness(BaseModel):
+    items: list[CompletenessItem]
+    present: int
+    total: int
+    score: float | None
+
+
+class CostBenchmark(BaseModel):
+    civil_cr: float
+    length_km: float
+    per_km_cr: float
+    config: str
+    terrain: str
+    band: list[float] | None
+    within: bool
+    source: str
+    where: str | None
+
+
+class Pin(BaseModel):
+    id: uuid.UUID
+    rule_id: str | None
+    severity: SeverityT
+    status: FindingStatus
+    title: str
+    message: str
+    chainage_from: float
+    chainage_to: float
+
+
+class ReviewState(BaseModel):
+    total: int
+    decided: int
+    open_critical: int
+    open_major: int
+    accepted_critical: int
+    readiness: Literal["ready", "not_ready"]
+
+
+class OverviewProject(BaseModel):
+    name: str | None
+    nh_number: str | None
+    lane_config: str | None
+    length_km: float | None
+    tpc_cr: float | None
+    eirr_pct: float | None
+
+
+class OverviewOut(BaseModel):
+    project: OverviewProject
+    strip: Strip
+    completeness: Completeness
+    cost: CostBenchmark | None
+    pins: list[Pin]
+    review: ReviewState
+
+
+# ---------------------------------------------------------------- ask
+class AskPassage(BaseModel):
+    doc: str
+    page: int
+    section: str | None
+    snippet: str
+    score: float
+    document_id: uuid.UUID | None
+
+
+class AskCitation(BaseModel):
+    doc: str
+    page: int
+    quote: str
+    document_id: uuid.UUID | None
+
+
+class AskFact(BaseModel):
+    key: str
+    entity: str | None
+    value: float | str | bool | None
+    unit: str | None
+    where: str
+    document_id: uuid.UUID | None
+    filename: str | None
+    page_no: int | None
+    sheet: str | None
+    cell: str | None
+    bbox: list[float] | None
+    quote: str | None
+
+
+class AskOut(BaseModel):
+    question: str
+    mode: Literal["extractive", "llm"]
+    answer: str | None
+    insufficient: bool = False
+    citations: list[AskCitation]
+    passages: list[AskPassage]
+    facts: list[AskFact]
+    llm: bool
+
+
+# ---------------------------------------------------------------- rule dry run
+class DryRunItem(BaseModel):
+    severity: SeverityT
+    message: str
+    chainage_from: float | None
+
+
+class DryRunOut(BaseModel):
+    rule_id: str
+    project_id: uuid.UUID
+    current: list[DryRunItem]
+    proposed: list[DryRunItem]
+    added: list[DryRunItem]
+    removed: list[DryRunItem]
+    changed: list[DryRunItem]

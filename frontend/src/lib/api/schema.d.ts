@@ -359,23 +359,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/rules": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Rules */
-        get: operations["list_rules_rules_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/projects/{project_id}/export": {
         parameters: {
             query?: never;
@@ -396,14 +379,237 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/projects/{project_id}/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Project Overview */
+        get: operations["project_overview_projects__project_id__overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{project_id}/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask Dpr */
+        post: operations["ask_dpr_projects__project_id__ask_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Rules */
+        get: operations["list_rules_rules_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/rules/{rule_id}/override": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Override */
+        put: operations["set_override_rules__rule_id__override_put"];
+        post?: never;
+        /** Clear Override */
+        delete: operations["clear_override_rules__rule_id__override_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/rules/{rule_id}/dry-run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Dry Run
+         * @description Evaluate the rule with the proposed settings on one project; compare with the current settings.
+         *     Nothing is saved.
+         */
+        post: operations["dry_run_rules__rule_id__dry_run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AskCitation */
+        AskCitation: {
+            /** Doc */
+            doc: string;
+            /** Page */
+            page: number;
+            /** Quote */
+            quote: string;
+            /** Document Id */
+            document_id: string | null;
+        };
+        /** AskFact */
+        AskFact: {
+            /** Key */
+            key: string;
+            /** Entity */
+            entity: string | null;
+            /** Value */
+            value: number | string | boolean | null;
+            /** Unit */
+            unit: string | null;
+            /** Where */
+            where: string;
+            /** Document Id */
+            document_id: string | null;
+            /** Filename */
+            filename: string | null;
+            /** Page No */
+            page_no: number | null;
+            /** Sheet */
+            sheet: string | null;
+            /** Cell */
+            cell: string | null;
+            /** Bbox */
+            bbox: number[] | null;
+            /** Quote */
+            quote: string | null;
+        };
+        /** AskIn */
+        AskIn: {
+            /** Question */
+            question: string;
+        };
+        /** AskOut */
+        AskOut: {
+            /** Question */
+            question: string;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "extractive" | "llm";
+            /** Answer */
+            answer: string | null;
+            /**
+             * Insufficient
+             * @default false
+             */
+            insufficient: boolean;
+            /** Citations */
+            citations: components["schemas"]["AskCitation"][];
+            /** Passages */
+            passages: components["schemas"]["AskPassage"][];
+            /** Facts */
+            facts: components["schemas"]["AskFact"][];
+            /** Llm */
+            llm: boolean;
+        };
+        /** AskPassage */
+        AskPassage: {
+            /** Doc */
+            doc: string;
+            /** Page */
+            page: number;
+            /** Section */
+            section: string | null;
+            /** Snippet */
+            snippet: string;
+            /** Score */
+            score: number;
+            /** Document Id */
+            document_id: string | null;
+        };
         /** Body_upload_documents_projects__project_id__documents_post */
         Body_upload_documents_projects__project_id__documents_post: {
             /** Files */
             files: string[];
+        };
+        /** Completeness */
+        Completeness: {
+            /** Items */
+            items: components["schemas"]["CompletenessItem"][];
+            /** Present */
+            present: number;
+            /** Total */
+            total: number;
+            /** Score */
+            score: number | null;
+        };
+        /** CompletenessItem */
+        CompletenessItem: {
+            /** Group */
+            group: string;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Present */
+            present: boolean;
+            /** Where */
+            where: string | null;
+            /**
+             * Missing
+             * @default []
+             */
+            missing: string[];
+        };
+        /** CostBenchmark */
+        CostBenchmark: {
+            /** Civil Cr */
+            civil_cr: number;
+            /** Length Km */
+            length_km: number;
+            /** Per Km Cr */
+            per_km_cr: number;
+            /** Config */
+            config: string;
+            /** Terrain */
+            terrain: string;
+            /** Band */
+            band: number[] | null;
+            /** Within */
+            within: boolean;
+            /** Source */
+            source: string;
+            /** Where */
+            where: string | null;
         };
         /** DocumentOut */
         DocumentOut: {
@@ -429,6 +635,54 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** DryRunIn */
+        DryRunIn: {
+            /** Enabled */
+            enabled?: boolean | null;
+            /** Severity */
+            severity?: ("critical" | "major" | "minor" | "info") | null;
+            /** Params */
+            params?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+        };
+        /** DryRunItem */
+        DryRunItem: {
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "critical" | "major" | "minor" | "info";
+            /** Message */
+            message: string;
+            /** Chainage From */
+            chainage_from: number | null;
+        };
+        /** DryRunOut */
+        DryRunOut: {
+            /** Rule Id */
+            rule_id: string;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            /** Current */
+            current: components["schemas"]["DryRunItem"][];
+            /** Proposed */
+            proposed: components["schemas"]["DryRunItem"][];
+            /** Added */
+            added: components["schemas"]["DryRunItem"][];
+            /** Removed */
+            removed: components["schemas"]["DryRunItem"][];
+            /** Changed */
+            changed: components["schemas"]["DryRunItem"][];
         };
         /** EvidenceOut */
         EvidenceOut: {
@@ -627,6 +881,31 @@ export interface components {
             /** Chainage To */
             chainage_to?: number | null;
         };
+        /** OverviewOut */
+        OverviewOut: {
+            project: components["schemas"]["OverviewProject"];
+            strip: components["schemas"]["Strip"];
+            completeness: components["schemas"]["Completeness"];
+            cost: components["schemas"]["CostBenchmark"] | null;
+            /** Pins */
+            pins: components["schemas"]["Pin"][];
+            review: components["schemas"]["ReviewState"];
+        };
+        /** OverviewProject */
+        OverviewProject: {
+            /** Name */
+            name: string | null;
+            /** Nh Number */
+            nh_number: string | null;
+            /** Lane Config */
+            lane_config: string | null;
+            /** Length Km */
+            length_km: number | null;
+            /** Tpc Cr */
+            tpc_cr: number | null;
+            /** Eirr Pct */
+            eirr_pct: number | null;
+        };
         /** PageOut */
         PageOut: {
             /**
@@ -658,6 +937,34 @@ export interface components {
             }[] | null;
             /** Image Url */
             image_url: string;
+        };
+        /** Pin */
+        Pin: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Rule Id */
+            rule_id: string | null;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "critical" | "major" | "minor" | "info";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "accepted" | "rejected" | "edited" | "stale";
+            /** Title */
+            title: string;
+            /** Message */
+            message: string;
+            /** Chainage From */
+            chainage_from: number;
+            /** Chainage To */
+            chainage_to: number;
         };
         /** ProjectIn */
         ProjectIn: {
@@ -731,6 +1038,24 @@ export interface components {
              */
             role: "admin" | "reviewer" | "approver" | "consultant";
         };
+        /** ReviewState */
+        ReviewState: {
+            /** Total */
+            total: number;
+            /** Decided */
+            decided: number;
+            /** Open Critical */
+            open_critical: number;
+            /** Open Major */
+            open_major: number;
+            /** Accepted Critical */
+            accepted_critical: number;
+            /**
+             * Readiness
+             * @enum {string}
+             */
+            readiness: "ready" | "not_ready";
+        };
         /** RuleOut */
         RuleOut: {
             /** Id */
@@ -741,12 +1066,127 @@ export interface components {
             category: string;
             /** Severity */
             severity: string;
+            /** Default Severity */
+            default_severity: string;
             /** Reference */
             reference: string;
             /** Verify */
             verify: boolean;
             /** Enabled */
             enabled: boolean;
+            /** Default Enabled */
+            default_enabled: boolean;
+            /** Check */
+            check: string;
+            /** Message */
+            message: string;
+            /** Comment */
+            comment: string;
+            /** Params */
+            params: {
+                [key: string]: unknown;
+            };
+            /** Default Params */
+            default_params: {
+                [key: string]: unknown;
+            };
+            /** Overridden */
+            overridden: boolean;
+            /** Version */
+            version: string;
+        };
+        /** RuleOverrideIn */
+        RuleOverrideIn: {
+            /** Enabled */
+            enabled?: boolean | null;
+            /** Severity */
+            severity?: ("critical" | "major" | "minor" | "info") | null;
+            /** Params */
+            params?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** Strip */
+        Strip: {
+            /** Start Km */
+            start_km: number | null;
+            /** End Km */
+            end_km: number | null;
+            /** Segments */
+            segments: components["schemas"]["StripSegment"][];
+            /** Structures */
+            structures: components["schemas"]["StripStructure"][];
+            /** Curves */
+            curves: components["schemas"]["StripCurve"][];
+            /** Grades */
+            grades: components["schemas"]["StripGrade"][];
+            /** Clearances */
+            clearances: components["schemas"]["StripClearance"][];
+        };
+        /** StripClearance */
+        StripClearance: {
+            /** Id */
+            id: string;
+            /** Type */
+            type: string | null;
+            /** Status */
+            status: string | null;
+            /** From Km */
+            from_km: number | null;
+            /** To Km */
+            to_km: number | null;
+        };
+        /** StripCurve */
+        StripCurve: {
+            /** Id */
+            id: string;
+            /** Chainage */
+            chainage: number;
+            /** Radius M */
+            radius_m: number | null;
+            /** Design Speed */
+            design_speed: number | null;
+        };
+        /** StripGrade */
+        StripGrade: {
+            /** Id */
+            id: string;
+            /** From Km */
+            from_km: number;
+            /** To Km */
+            to_km: number;
+            /** Gradient Pct */
+            gradient_pct: number | null;
+        };
+        /** StripSegment */
+        StripSegment: {
+            /** Id */
+            id: string;
+            /** From Km */
+            from_km: number;
+            /** To Km */
+            to_km: number;
+            /** Terrain */
+            terrain: string | null;
+            /** Design Speed */
+            design_speed: number | null;
+            /** Bypass */
+            bypass: boolean;
+        };
+        /** StripStructure */
+        StripStructure: {
+            /** Id */
+            id: string;
+            /** Type */
+            type: string;
+            /** Label */
+            label: string | null;
+            /** Chainage */
+            chainage: number;
+            /** Span */
+            span: string | null;
+            /** Vertical Clearance M */
+            vertical_clearance_m: number | null;
         };
         /** UserOut */
         UserOut: {
@@ -1558,6 +1998,112 @@ export interface operations {
             };
         };
     };
+    export_comment_matrix_projects__project_id__export_get: {
+        parameters: {
+            query?: {
+                fmt?: string;
+                include_open?: boolean;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: {
+                cnc_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    project_overview_projects__project_id__overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: {
+                cnc_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_dpr_projects__project_id__ask_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: {
+                cnc_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AskOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_rules_rules_get: {
         parameters: {
             query?: never;
@@ -1589,15 +2135,49 @@ export interface operations {
             };
         };
     };
-    export_comment_matrix_projects__project_id__export_get: {
+    set_override_rules__rule_id__override_put: {
         parameters: {
-            query?: {
-                fmt?: string;
-                include_open?: boolean;
-            };
+            query?: never;
             header?: never;
             path: {
-                project_id: string;
+                rule_id: string;
+            };
+            cookie?: {
+                cnc_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuleOverrideIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    clear_override_rules__rule_id__override_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule_id: string;
             };
             cookie?: {
                 cnc_session?: string | null;
@@ -1611,7 +2191,44 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["RuleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dry_run_rules__rule_id__dry_run_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule_id: string;
+            };
+            cookie?: {
+                cnc_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DryRunIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DryRunOut"];
                 };
             };
             /** @description Validation Error */

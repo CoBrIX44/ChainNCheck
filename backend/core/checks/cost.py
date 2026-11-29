@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 from collections import defaultdict
 from collections.abc import Iterator
+from typing import Any
 
 from core.checks.util import fnum, param
 from core.engine.context import ReviewContext
@@ -135,8 +136,9 @@ def _lane_config(text: str) -> str | None:
     return None
 
 
-@check("cost_per_km")
-def cost_per_km(ctx: ReviewContext, rule: Rule) -> Iterator[Result]:
+def cost_benchmark(ctx: ReviewContext) -> dict[str, Any] | None:
+    """Civil cost per km vs the KB band for the lane configuration and predominant terrain.
+    None when civil cost, length or lane configuration is unknown. Shared by COST-03 and the overview."""
     m = ctx.model
     civil_f = m.canonical("cost.civil_cr")
     civil = fnum(civil_f)
@@ -145,8 +147,7 @@ def cost_per_km(ctx: ReviewContext, rule: Rule) -> Iterator[Result]:
     length = fnum(m.canonical("project.length_km")) or fnum(m.canonical("boq.project_length_km"))
     config = _lane_config(str(m.value("project.lane_config", default="")))
     if civil is None or not length or config is None:
-        yield unable("civil cost, project length or lane configuration not found")
-        return
+        return None
     by_terrain: dict[str, float] = defaultdict(float)
     for sid in m.entity_ids("segment"):
         s = m.entity("segment", sid)
@@ -155,21 +156,39 @@ def cost_per_km(ctx: ReviewContext, rule: Rule) -> Iterator[Result]:
             by_terrain[str(s["terrain"].value).lower()] += b_ - a
     terrain = max(by_terrain, key=lambda k: by_terrain[k]) if by_terrain else "plain"
     band = param(ctx, "cost", "civil_cost_cr_per_km", config, terrain)
-    if not band:
-        return
     per_km = civil / length
-    lo, hi = band
-    if not lo <= per_km <= hi:
-        yield fail(
-            [civil_f],
-            key="per_km",
-            computed={"per_km_cr": round(per_km, 2)},
-            per_km=f"{per_km:.2f}",
-            config=config,
-            terrain=terrain,
-            lo=lo,
-            hi=hi,
-        )
+    return {
+        "civil_cr": round(civil, 2),
+        "length_km": length,
+        "per_km_cr": round(per_km, 2),
+        "config": config,
+        "terrain": terrain,
+        "band": list(band) if band else None,
+        "within": bool(band) and band[0] <= per_km <= band[1],
+        "fact": civil_f,
+        "source": param(ctx, "cost", "source", default="unknown"),
+    }
+
+
+@check("cost_per_km")
+def cost_per_km(ctx: ReviewContext, rule: Rule) -> Iterator[Result]:
+    b = cost_benchmark(ctx)
+    if b is None:
+        yield unable("civil cost, project length or lane configuration not found")
+        return
+    if not b["band"] or b["within"]:
+        return
+    lo, hi = b["band"]
+    yield fail(
+        [b["fact"]],
+        key="per_km",
+        computed={"per_km_cr": b["per_km_cr"]},
+        per_km=f"{b['per_km_cr']:.2f}",
+        config=b["config"],
+        terrain=b["terrain"],
+        lo=lo,
+        hi=hi,
+    )
 
 
 @check("percent_heads")

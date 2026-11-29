@@ -29,7 +29,7 @@ Size: S ≤ 2 h · M ≤ 4 h · L ≤ 1 day. Owner tags: `BE` backend · `AI` ex
 - [x] T-113 `AI` S — Extractor: clearances & LA status
 - [x] T-114 `BE` M — Fact verifier (quote-on-page, value-in-quote, plausibility ranges) — *unit conversion not needed yet; add pint when a check needs it*
 - [x] T-115 `BE` M — Project Model builder: canonical values, typed tables, chainage interval index
-- [~] T-116 `BE` S — Chunk + embed (bge-m3) into pgvector — *chunks stored; embeddings pending (bge-m3 is ~2 GB, add with Q&A in Phase 4)*
+- [~] T-116 `BE` S — Chunk + embed (bge-m3) into pgvector — *chunks stored; Ask uses BM25 over page passages instead of embeddings (no 2 GB model needed). Add bge-m3 if recall on real DPRs requires it*
 - [x] T-117 `BE` S — SSE pipeline progress events
 
 ## Phase 2 — Check engine
@@ -60,11 +60,11 @@ Size: S ≤ 2 h · M ≤ 4 h · L ≤ 1 day. Owner tags: `BE` backend · `AI` ex
 - [x] T-310 `FE` S — Manual observation from page selection
 
 ## Phase 4 — Differentiators
-- [ ] T-401 `FE` L — Chainage strip visualization
-- [ ] T-402 `FE` S — Completeness scorecard + approver summary
-- [ ] T-403 `FE` S — Cost benchmark panel
-- [ ] T-404 `AI` M — Ask-the-DPR (retrieval + citations) — P1
-- [ ] T-405 `FE` M — Rule admin + dry run — P1
+- [x] T-401 `FE` L — Chainage strip (SVG): sections (terrain, design speed, bypass hatched), structures by type, curves, gradient profile, clearance stretches, finding pins by severity; zoom; pin → finding
+- [x] T-402 `FE` S — Completeness scorecard (chapters, annexures, drawings, GAD coverage, clearances) + approver tiles with indicative readiness
+- [x] T-403 `FE` S — Cost benchmark tile (civil cost/km vs KB band; flagged as synthetic until real benchmark data)
+- [x] T-404 `AI` M — Ask-the-DPR: BM25 over page passages + fact matching, works without an LLM; LLM answers kept only with verbatim citations
+- [x] T-405 `FE` M — Rule admin: DB overrides (enabled / severity / rule params, validated), dry run vs current findings, reset; admin-only, audited
 
 ## Phase 5 — Hardening & demo
 - [ ] T-501 `BE` M — Perf: parallel per-document workers, 500 pp < 10 min
