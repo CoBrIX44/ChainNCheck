@@ -47,11 +47,11 @@ export function ProjectWorkspace() {
       {project.isError ? (
         <div role="alert" className="mx-auto max-w-lg p-10 text-center">
           <h1 className="text-lg font-semibold">
-            {(project.error as { status?: number }).status === 404 ? "Project not found" : "Could not load the project"}
+            {(project.error as { status?: number }).status === 404 ? "Project not found" : "Couldn't load the project"}
           </h1>
           <p className="mt-2 text-sm text-muted">
             {(project.error as { status?: number }).status === 404
-              ? "It does not exist, or you are not a member of it. Ask the project owner to add you."
+              ? "It doesn't exist, or you aren't a member of it. Ask the project owner to add you."
               : project.error.message}
           </p>
           <Link href="/" className="mt-4 inline-block text-sm font-medium text-primary hover:underline">Back to projects</Link>

@@ -122,7 +122,7 @@ export function FindingDetail({ projectId, finding: f, canDecide, onDecide }: {
       <section className="flex min-h-0 flex-1 flex-col" aria-label="Evidence">
         {f.evidence.length === 0 ? (
           <p className="p-5 text-sm text-muted">
-            {info ? "Nothing to show: this check could not be evaluated with the extracted data." : "No evidence attached."}
+            {info ? "Nothing to show: this check couldn't be evaluated with the extracted data." : "No evidence attached."}
           </p>
         ) : (
           <>

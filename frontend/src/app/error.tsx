@@ -15,7 +15,7 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
       <div role="alert" className="max-w-md rounded-md border border-border bg-surface p-6">
         <h1 className="text-lg font-semibold">Something went wrong</h1>
         <p className="mt-2 text-sm text-muted">
-          The page hit an error it could not recover from. Your review decisions are saved on the server; nothing
+          The page hit an error it couldn&apos;t recover from. Your review decisions are saved on the server; nothing
           was lost.
         </p>
         <p className="mt-3 rounded bg-bg p-2 font-mono text-xs text-sev-critical">{message}</p>

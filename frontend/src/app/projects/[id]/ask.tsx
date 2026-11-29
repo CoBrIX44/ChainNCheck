@@ -120,7 +120,7 @@ function Results({ r, selected, onSelect }: { r: AskResult; selected: Evidence |
       ) : (
         <p className="rounded-md border border-border bg-bg p-3 text-xs text-muted">
           {r.insufficient
-            ? "The relevant pages do not answer this question."
+            ? "The relevant pages don't answer this question."
             : r.llm
               ? "No answer could be verified against the pages, so the most relevant passages and facts are shown instead."
               : "No LLM is configured: showing the most relevant passages and extracted facts. Every item links to its page."}
