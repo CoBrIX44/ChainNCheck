@@ -76,13 +76,21 @@ def vertical_rules(gray: np.ndarray, scale: float, min_len_px: int = 40) -> list
 
 
 class RapidOcrEngine:
-    def __init__(self) -> None:
+    def __init__(self, threads: int | None = None) -> None:
+        """`threads` caps ONNX Runtime's per-engine threads; when several OCR processes run in parallel,
+        threads x processes should not exceed the core count or they oversubscribe the CPU."""
         import logging
 
         from rapidocr import RapidOCR
 
         logging.getLogger("RapidOCR").setLevel(logging.WARNING)
-        self._engine = RapidOCR()
+        params = None
+        if threads:
+            params = {
+                "EngineConfig.onnxruntime.intra_op_num_threads": threads,
+                "EngineConfig.onnxruntime.inter_op_num_threads": 1,
+            }
+        self._engine = RapidOCR(params=params)
 
     def __call__(self, page: pymupdf.Page) -> OcrResult:
         pix = page.get_pixmap(dpi=OCR_DPI, colorspace=pymupdf.csRGB)

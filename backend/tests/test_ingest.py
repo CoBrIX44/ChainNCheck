@@ -138,3 +138,24 @@ def test_pdf_ligatures_are_expanded(tmp_path):
     doc.save(tmp_path / "lig.pdf")
     text = parse_pdf(tmp_path / "lig.pdf").pages[0].text
     assert "profile" in text and "first" in text and "ﬁ" not in text
+
+
+def test_parallel_ocr_matches_sequential(golden, tmp_path):
+    """Page-range parallel OCR must give exactly the pages, text and tables of a sequential parse."""
+    import pymupdf
+    from eval.golden.render import rasterize
+
+    from core.ingest.pdf import MIN_PARALLEL_OCR, parse_pdf
+
+    src = tmp_path / "part.pdf"
+    with pymupdf.open(golden / "clean" / "vol1_main_report.pdf") as d:
+        d.select(list(range(MIN_PARALLEL_OCR)))
+        d.save(src)
+    scanned = tmp_path / "scanned.pdf"
+    rasterize(src, scanned)
+    seq = parse_pdf(scanned, workers=1)
+    par = parse_pdf(scanned, workers=2)
+    assert [p.page_no for p in par.pages] == list(range(1, MIN_PARALLEL_OCR + 1))
+    assert all(p.is_ocr for p in par.pages)
+    assert [p.text for p in par.pages] == [p.text for p in seq.pages]
+    assert [[t.rows for t in p.tables] for p in par.pages] == [[t.rows for t in p.tables] for p in seq.pages]

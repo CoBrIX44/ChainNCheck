@@ -45,7 +45,17 @@ export function ProjectWorkspace() {
       </Button>}
     >
       {project.isError ? (
-        <p role="alert" className="p-8 text-sm text-sev-critical">{project.error.message}</p>
+        <div role="alert" className="mx-auto max-w-lg p-10 text-center">
+          <h1 className="text-lg font-semibold">
+            {(project.error as { status?: number }).status === 404 ? "Project not found" : "Could not load the project"}
+          </h1>
+          <p className="mt-2 text-sm text-muted">
+            {(project.error as { status?: number }).status === 404
+              ? "It does not exist, or you are not a member of it. Ask the project owner to add you."
+              : project.error.message}
+          </p>
+          <Link href="/" className="mt-4 inline-block text-sm font-medium text-primary hover:underline">Back to projects</Link>
+        </div>
       ) : !s ? (
         <p className="p-8 text-sm text-muted">Loading project…</p>
       ) : busy ? (
@@ -101,6 +111,12 @@ function Setup({ projectId, status, onStarted }: { projectId: string; status: st
   const list = docs.data ?? [];
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-8">
+      {status === "failed" && (
+        <div role="alert" className="mb-4 rounded-md border border-sev-critical/40 bg-sev-critical/10 p-3 text-sm">
+          Processing failed for every document. Check the errors below (damaged or password-protected PDFs are
+          common causes), replace the files and start again.
+        </div>
+      )}
       <h1 className="text-xl font-semibold tracking-tight">DPR package</h1>
       <p className="mb-6 text-sm text-muted">
         Upload the report volumes, drawings (PDF, digital or scanned) and the BOQ / estimate workbook (.xlsx).

@@ -35,7 +35,7 @@ Assumes a **7-day** hackathon build (compress proportionally if shorter; cut lin
 ## Phase 5 — Hardening & demo (Day 7)
 - Performance pass (500 pages < 10 min), error states, seed demo project.
 - Pitch deck, 3-minute demo script, recorded fallback video.
-- **M5:** Demo-ready; DoD release checklist green.
+- **M5:** Demo-ready; DoD release checklist green. *In progress: perf, error states, seeder, demo script, recording and deck done; open items are threshold sign-off (THRESHOLDS.md), Excel/PDF open check, local compose run and rehearsal.*
 
 ## Post-hackathon (pilot path)
 

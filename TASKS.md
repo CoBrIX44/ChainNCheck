@@ -67,9 +67,9 @@ Size: S ≤ 2 h · M ≤ 4 h · L ≤ 1 day. Owner tags: `BE` backend · `AI` ex
 - [x] T-405 `FE` M — Rule admin: DB overrides (enabled / severity / rule params, validated), dry run vs current findings, reset; admin-only, audited
 
 ## Phase 5 — Hardening & demo
-- [ ] T-501 `BE` M — Perf: parallel per-document workers, 500 pp < 10 min
-- [ ] T-502 `FE` S — Error/empty states pass
-- [ ] T-503 `BE` S — Seed demo project script
+- [x] T-501 `BE` M — Perf: parallel per-document workers, 500 pp < 10 min — *parallel page-range OCR (`PARSE_WORKERS`), 3.6 min / 500 scanned pp, 0.7 min digital; `eval/perf.py`*
+- [x] T-502 `FE` S — Error/empty states pass — *app `error.tsx` / `not-found.tsx`, project 404 vs error, failed-processing banner*
+- [x] T-503 `BE` S — Seed demo project script — *`python -m app.seed_demo [--scanned] [--decisions]`*
 - [x] T-504 `ALL` M — Playwright e2e for UF-1 — *`frontend/e2e/uf1-review.spec.ts`, runs in CI*
-- [ ] T-505 `ALL` M — Pitch deck + demo script + backup recording
-- [ ] T-506 `DOM` S — Final sign-off of `verify: true` thresholds used in demo
+- [x] T-505 `ALL` M — Pitch deck + demo script + backup recording — *`DEMO.md`, `pnpm demo:record`, deck as a Claude artifact*
+- [ ] T-506 `DOM` S — Final sign-off of `verify: true` thresholds used in demo — *sheet ready in `THRESHOLDS.md`; needs a domain engineer*

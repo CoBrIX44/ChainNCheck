@@ -5,6 +5,7 @@ x-backend-env: &backend-env
   REDIS_URL: redis://redis:6379/0
   STORAGE_DIR: /data/files
   JWT_SECRET: ${JWT_SECRET:-dev-insecure-secret-change-me-before-any-deploy}
+  PIPELINE_MODE: ${PIPELINE_MODE:-celery}
   LLM_PROVIDER: ${LLM_PROVIDER:-anthropic}
   ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
 
@@ -41,7 +42,8 @@ services:
 
   worker:
     build: {context: ., dockerfile: backend/Dockerfile}
-    command: ["celery", "-A", "workers.celery_app", "worker", "-l", "info", "--concurrency", "2"]
+    # thread pool: prefork workers are daemonic and cannot start the parallel-OCR process pool
+    command: ["celery", "-A", "workers.celery_app", "worker", "-l", "info", "--pool", "threads", "--concurrency", "2"]
     environment: *backend-env
     volumes: [files:/data/files]
     depends_on:

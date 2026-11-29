@@ -5,6 +5,8 @@ const API_URL = process.env.API_URL ?? "http://localhost:8000";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // hidden for demo recordings (playwright.demo.config.ts); errors are still surfaced
+  ...(process.env.HIDE_DEV_INDICATOR ? { devIndicators: false as const } : {}),
   partialPrefetching: true,
   output: "standalone",
   turbopack: {

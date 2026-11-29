@@ -9,7 +9,7 @@ to on-prem deployment.
 |---|---|---|
 | Language | **Python 3.12** | Best PDF/OCR/ML ecosystem |
 | API | **FastAPI** + Pydantic v2 | Typed schemas shared with extraction; OpenAPI for the frontend |
-| Jobs | **Celery** + **Redis** (or RQ if simpler) | Long-running parse/extract/check jobs; per-document parallelism |
+| Jobs | **Celery** + **Redis** (or RQ if simpler) | Long-running parse/extract/check jobs; worker runs a thread pool (`--pool threads --concurrency 2`), OCR fans out to processes |
 | DB | **PostgreSQL 16** + **pgvector** | Relational project model + embeddings in one store. Models are portable (JSON/vector variants) so tests and Docker-less dev run on SQLite |
 | ORM / migrations | SQLAlchemy 2 + Alembic | |
 | Object storage | Local FS volume (MinIO optional) | Original files, page images |
@@ -21,7 +21,7 @@ to on-prem deployment.
 |---|---|---|
 | PDF text + layout | **PyMuPDF** (fitz) | pdfplumber |
 | Tables (digital) | **PyMuPDF `find_tables`** | Docling (heavier; add if real DPR layouts need it) |
-| OCR (scanned pages) | **RapidOCR** — PaddleOCR models on ONNX Runtime, pip-only, offline | Tesseract 5 |
+| OCR (scanned pages) | **RapidOCR** — PaddleOCR models on ONNX Runtime, pip-only, offline; page ranges in parallel processes (`PARSE_WORKERS`) | Tesseract 5 |
 | Excel BOQ | openpyxl + pandas | |
 | Page images for viewer & vision | PyMuPDF render @150 dpi | |
 

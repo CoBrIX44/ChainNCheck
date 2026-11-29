@@ -23,11 +23,14 @@ uv run pytest                                # unit + integration + eval-harness
 uv run python ../eval/golden/build.py        # generate golden DPRs (add --scanned for OCR variant)
 uv run python ../eval/extract_eval.py [--variant clean_scanned]   # extraction accuracy vs truth (M1)
 uv run python ../eval/run.py                 # seeded-defect eval → recall/precision + eval/reports/*.md
+uv run python ../eval/perf.py [--digital]   # 500-page timing (target < 10 min); PARSE_WORKERS sets OCR processes
+uv run python -m app.seed_demo --decisions   # demo users + processed golden project (password → data/demo-credentials.txt)
 uv run ruff check . ../eval && uv run ruff format --check . ../eval && uv run mypy
 cd frontend && pnpm i && pnpm dev            # web on :3000, proxies /api/* → :8000
 pnpm typecheck && pnpm lint && pnpm build
 pnpm gen:api                                 # regenerate API types after backend schema changes
 pnpm e2e                                     # Playwright UF-1 + overview + ask (starts its own API :8001 + web :3001)
+pnpm demo:record                             # backup demo video → frontend/demo-video/ (see DEMO.md)
 ```
 
 - The eval harness (`eval/`) must **never import `backend/core`** — it is the independent ground truth.

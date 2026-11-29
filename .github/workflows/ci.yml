@@ -102,3 +102,23 @@ jobs:
         with:
           name: playwright-traces
           path: frontend/test-results/
+
+  compose:
+    # DoD: `docker compose up` from a clean clone works (stack builds, starts, is healthy, OCR loads offline)
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build --wait --wait-timeout 300
+      - name: Health checks
+        run: |
+          curl -fsS http://localhost:8000/health
+          curl -fsS -o /dev/null -w "web %{http_code}
+" http://localhost:3000/login
+          docker compose exec -T api python -c "from core.ingest.ocr import RapidOcrEngine; RapidOcrEngine(); print('ocr ok')"
+          docker compose exec -T worker celery -A workers.celery_app inspect ping
+      - if: failure()
+        run: docker compose logs --tail 200
+      - if: always()
+        run: docker compose down -v
+

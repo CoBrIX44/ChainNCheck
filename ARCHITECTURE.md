@@ -48,7 +48,7 @@ flowchart LR
 |---|---|
 | 1 Ingest | SHA-256 per file; PDF split into pages; XLSX sheets registered |
 | 2 Parse | PyMuPDF text with word coordinates and `find_tables` for ruled tables; text-density test decides if OCR is needed (Docling optional, not used yet) |
-| 3 OCR | RapidOCR (PaddleOCR models, ONNX, CPU) on the page image at 150 dpi; tables rebuilt from text lines using whitespace rivers + detected ruling lines; OCR look-alike repair for acronyms and ID columns |
+| 3 OCR | RapidOCR (PaddleOCR models, ONNX, CPU) on the page image at 150 dpi, split into page ranges across a process pool when a document has ≥ 8 scanned pages (`PARSE_WORKERS`, default cpu/4 capped at 4, ONNX threads capped per worker); tables rebuilt from text lines using whitespace rivers + detected ruling lines; OCR look-alike repair for acronyms and ID columns |
 | 4 Classify | (a) Detect ToC & chapter headings → section ranges; (b) Haiku classifies remaining pages into a fixed taxonomy |
 | 5 Chunk & embed | Section-aware chunks (~800 tokens) with page refs → pgvector (for Q&A + narrative checks) |
 | 6 Extract | Per section, run the relevant **extractor**: deterministic table parsers (BOQ, structure lists, traffic tables) first, LLM extraction with JSON schema for prose/irregular tables. Output = `Fact{key, value, unit, page, bbox, source_text, confidence, extractor}` |

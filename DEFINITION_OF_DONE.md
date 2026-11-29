@@ -28,11 +28,11 @@
 - [ ] Covered by component test or the UF-1 Playwright test.
 
 ## 5. Demo / release
-- [ ] `docker compose up` from clean clone works on a 16 GB machine.
-- [ ] Eval on golden DPR: recall ≥ 85 %, precision ≥ 80 %, clean-variant false alarms ≤ 3.
-- [ ] 500-page DPR processed in < 10 min.
-- [ ] UF-1 Playwright e2e green.
-- [ ] 100 % of findings in the demo project have clickable evidence.
+- [ ] `docker compose up` from clean clone works on a 16 GB machine. — *covered by the CI `compose` job; not yet run locally*
+- [x] Eval on golden DPR: recall ≥ 85 %, precision ≥ 80 %, clean-variant false alarms ≤ 3. — *100 % / 100 % / 0, digital and scanned*
+- [x] 500-page DPR processed in < 10 min. — *3.6 min scanned, 0.7 min digital (8-core; `eval/perf.py`)*
+- [x] UF-1 Playwright e2e green.
+- [x] 100 % of findings in the demo project have clickable evidence. — *27/27; the 3 NARR checks without an LLM show as Not Evaluated*
 - [ ] Comment matrix exports open correctly in Excel and as PDF.
 - [ ] Demo thresholds signed off by domain member (T-506).
-- [ ] Demo script rehearsed; backup recording available.
+- [ ] Demo script rehearsed; backup recording available. — *script in `DEMO.md`, recording via `pnpm demo:record`; rehearsal pending*

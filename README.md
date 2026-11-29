@@ -35,6 +35,16 @@ The golden DPR is **fictional** (Devgarh - Kanakpur section of "NH-1099") and ev
 *SYNTHETIC TEST DPR - NOT A REAL PROJECT*. Planted defects are listed in
 [eval/golden/defects.yaml](eval/golden/defects.yaml).
 
+## Demo
+
+```bash
+cd backend
+uv run python -m app.seed_demo --decisions   # demo users + processed golden project; password in data/demo-credentials.txt
+```
+
+Walkthrough script, likely questions and fallbacks: [DEMO.md](DEMO.md). Backup video: `cd frontend && pnpm demo:record`.
+Thresholds awaiting engineer sign-off: [THRESHOLDS.md](THRESHOLDS.md).
+
 ## Layout
 
 ```

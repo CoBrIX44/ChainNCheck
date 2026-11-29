@@ -186,6 +186,7 @@ function ManualObservation({ projectId, docId, pageNo, bbox, onDone }: {
 
 // ---------------------------------------------------------------- workbook cell in context
 function SheetView({ docId, sheet, cell }: { docId: string; sheet: string; cell: string | null }) {
+  const box = useRef<HTMLDivElement>(null);
   const win = useQuery({
     queryKey: ["sheet", docId, sheet, cell],
     staleTime: Infinity,
@@ -196,11 +197,19 @@ function SheetView({ docId, sheet, cell }: { docId: string; sheet: string; cell:
       return (await r.json()) as SheetWindow;
     },
   });
+  // bring the evidence cell into view horizontally and vertically (only this container scrolls)
+  useEffect(() => {
+    const c = box.current, hit = c?.querySelector<HTMLElement>("[data-hit]");
+    if (!c || !hit) return;
+    const r = hit.getBoundingClientRect(), b = c.getBoundingClientRect();
+    c.scrollTo({ left: c.scrollLeft + r.left - b.left - (c.clientWidth - r.width) / 2,
+                 top: c.scrollTop + r.top - b.top - (c.clientHeight - r.height) / 2, behavior: "smooth" });
+  }, [win.data, cell]);
   if (win.isPending) return <p className="p-5 text-sm text-muted">Loading sheet…</p>;
   if (win.isError) return <p className="p-5 text-sm text-sev-critical">{win.error.message}</p>;
   const cols = Math.max(...win.data.rows.map((r) => r.cells.length), win.data.header.length);
   return (
-    <div className="min-h-0 flex-1 overflow-auto p-4">
+    <div ref={box} className="min-h-0 flex-1 overflow-auto p-4">
       <p className="mb-2 text-xs text-muted">Sheet <span className="font-mono">{sheet}</span>, cell <span className="font-mono">{cell}</span></p>
       <table className="border-collapse font-mono text-xs">
         <tbody>
@@ -211,7 +220,7 @@ function SheetView({ docId, sheet, cell }: { docId: string; sheet: string; cell:
                 const c = r.cells[i];
                 const hit = c?.ref === cell;
                 return (
-                  <td key={i} className={cn("max-w-80 truncate border border-border px-2 py-1",
+                  <td key={i} data-hit={hit || undefined} className={cn("max-w-80 truncate border border-border px-2 py-1",
                     typeof c?.value === "number" && "text-right tabular-nums",
                     hit && "bg-primary/20 font-semibold outline outline-2 outline-primary")}
                       title={c ? `${c.ref}: ${c.value ?? ""}` : undefined}>
